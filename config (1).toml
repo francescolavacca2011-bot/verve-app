@@ -1,0 +1,9 @@
+# Verve · configurazione Edge Functions
+# auth-login deve accettare la chiave pubblica (nessuna sessione ancora).
+# delete-account richiede sempre un utente autenticato.
+
+[functions.auth-login]
+verify_jwt = false
+
+[functions.delete-account]
+verify_jwt = true
