@@ -1,0 +1,2563 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0c10">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'self' https://*.supabase.co https://cloudflareinsights.com https://overpass-api.de https://overpass.kumi.systems https://maps.mail.ru https://router.project-osrm.org https://nominatim.openstreetmap.org https://*.openstreetmap.org; img-src 'self' data: https://*.supabase.co https://*.cartocdn.com https://*.openstreetmap.org; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net; font-src https://fonts.gstatic.com; media-src https: blob:;">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233b82f6'/%3E%3Cpath d='M8 9l8 15 8-15' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Verve · Classifiche Live &amp; Ticket</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0c10;--surface:#12141a;--surface-2:#181b23;--txt:#f3f4f6;--mut:#9aa0ad;
+  --acc:#3b82f6;--acc-2:#1d4ed8;--plus:#3b82f6;--bd:#232733;--r:16px;--green:#22c55e;
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+html,body{min-height:100%}
+body{
+  background:var(--bg);color:var(--txt);min-height:100vh;
+  -webkit-text-size-adjust:100%;padding:24px 20px 48px;
+}
+.app{width:100%;max-width:1180px;display:grid;gap:32px;align-content:start;margin:0 auto}
+.card{background:var(--surface);border:1px solid var(--bd);border-radius:var(--r);padding:28px;min-width:0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;flex-wrap:wrap}
+.mut{color:var(--mut);font-size:14px;line-height:1.6}
+.bar{height:6px;background:#1f222b;border-radius:99px;overflow:hidden;margin:14px 0 6px}
+.bar>i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip,.btn{
+  border:1px solid var(--bd);background:var(--surface-2);color:var(--txt);
+  padding:9px 16px;border-radius:999px;cursor:pointer;font-size:13px;font-weight:600;
+  line-height:1.2;white-space:nowrap;transition:transform .08s ease,opacity .15s ease,background .15s ease;
+  min-height:40px;display:inline-flex;align-items:center;justify-content:center
+}
+.chip:active,.btn:active{transform:scale(.97);opacity:.85}
+.chip.on,.btn.pri{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn.plus-btn{background:var(--plus);border-color:var(--plus);color:#fff}
+.btn.plus-btn.on{background:rgba(59,130,246,.12);color:var(--plus)}
+.btn.wide{width:100%;margin-top:16px;padding:12px 16px;border-radius:12px}
+.chip:focus-visible,.btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.item{
+  display:grid;grid-template-columns:48px 1fr;gap:16px;align-items:start;
+  border:1px solid var(--bd);border-radius:var(--r);padding:20px;margin-top:14px;
+  min-width:0;background:var(--surface)
+}
+.item.seen{border-color:rgba(59,130,246,.35);background:rgba(59,130,246,.04)}
+.rank{font-size:26px;font-weight:800;color:var(--acc);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.item-body{min-width:0;display:grid;gap:10px}
+.item-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;min-width:0}
+.title{min-width:0;overflow-wrap:anywhere;font-size:16px;font-weight:700;letter-spacing:-.1px;line-height:1.3}
+.item-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--mut)}
+.item-meta .dot{opacity:.5}
+.item-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.btn.seen{background:rgba(59,130,246,.12);border-color:var(--acc);color:var(--acc);cursor:default}
+.search-mode{display:flex;gap:4px;padding:4px;border-radius:14px;background:var(--surface-2);border:1px solid var(--bd);margin-top:12px;max-width:420px}
+.search-mode-btn{flex:1 1 0;min-width:0;border:0;background:transparent;color:var(--mut);font-size:13px;font-weight:700;padding:8px 10px;min-height:48px;border-radius:10px;cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15;transition:background .15s ease,color .15s ease}
+.search-mode-btn.on{background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;box-shadow:0 4px 12px rgba(99,102,241,.35)}
+.sm-main{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:800}
+.sm-sub{font-size:10px;font-weight:600;opacity:.78;white-space:nowrap}
+.search-mode-btn:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.search-near{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:8px 12px;border:1px solid var(--bd);border-radius:12px;background:var(--surface-2);font-size:12px;color:var(--mut);flex-wrap:wrap}
+.search-near-label{font-weight:600;color:var(--txt)}
+.search-near .search-region{flex:0 1 auto;width:auto;max-width:100%;min-height:36px;padding:6px 28px 6px 10px;font-size:12px;border-radius:10px}
+.search-empty{padding:16px 0 4px;color:var(--mut);font-size:14px;line-height:1.6}
+.search-empty strong{color:var(--txt)}
+.search-rank{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;letter-spacing:.3px;padding:3px 9px;border-radius:999px;color:#fff;background:linear-gradient(135deg,#3b82f6,#8b5cf6);white-space:nowrap}
+.search-rank.soft{background:rgba(59,130,246,.12);color:#93c5fd;border:1px solid rgba(59,130,246,.28)}
+.search-rank.trend{background:rgba(34,197,94,.12);color:#4ade80;border:1px solid rgba(34,197,94,.25)}
+.search-badges{display:flex;gap:6px;flex-wrap:wrap}
+.search-item{cursor:pointer}
+.search-film{border:1px solid var(--bd);border-radius:var(--r);padding:18px;background:linear-gradient(180deg,rgba(59,130,246,.08),var(--surface));display:grid;gap:8px;margin-top:10px}
+.search-film-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.search-film-kicker{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#93c5fd}
+.search-film-title{font-size:20px;line-height:1.25;font-weight:800;overflow-wrap:anywhere}
+.search-section-title{font-size:11px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:var(--mut);margin-top:16px}
+.cine-card{border:1px solid var(--bd);border-radius:var(--r);padding:16px;margin-top:10px;background:var(--surface);display:grid;gap:10px;min-width:0}
+.cine-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.cine-name{font-size:15px;font-weight:700;line-height:1.3;overflow-wrap:anywhere}
+.cine-meta{font-size:12px;color:var(--mut);margin-top:3px;line-height:1.4}
+.cine-sala{font-size:11px;font-weight:800;color:#93c5fd;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.25);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.cine-times{font-size:12px;color:var(--mut);line-height:1.45}
+.cine-times strong{color:var(--txt)}
+.cine-actions{display:flex;gap:8px;flex-wrap:wrap}
+.cine-actions .btn{min-height:38px;padding:8px 12px;border-radius:10px;font-size:12px}
+.cine-actions .btn.pri,.cine-actions .cine-route{flex:1 1 140px}
+@media(max-width:480px){.search-mode{max-width:none}.search-mode-btn{font-size:12px;padding:9px 8px}}
+.ticket{border:1px dashed var(--acc);border-radius:var(--r);padding:20px;margin-top:16px;display:none;background:var(--surface);overflow-wrap:anywhere}
+.ticket-title{font-size:20px;font-weight:700;line-height:1.25;margin-top:10px;overflow-wrap:anywhere}
+.ticket.show{display:block}
+.plus-box{border:1px solid rgba(224,122,95,.3);background:linear-gradient(180deg,rgba(224,122,95,.06),var(--surface))}
+#lvlBadge.free{background:rgba(154,160,173,.14);color:#cbd2e0}
+.trailer{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;border:1px solid var(--bd);margin-bottom:14px}
+.trailer video{width:100%;height:100%;display:block;object-fit:cover}
+.trailer .yt-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;background:linear-gradient(180deg,rgba(59,130,246,.06),var(--surface))}
+.trailer .yt-fallback p{font-size:14px;color:var(--mut);max-width:320px}
+.toast{
+  position:fixed;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);
+  background:var(--acc);color:#fff;padding:10px 18px;border-radius:999px;font-size:13px;font-weight:600;
+  opacity:0;pointer-events:none;transition:opacity .2s;width:max-content;max-width:calc(100vw - 32px);
+  text-align:center;z-index:9
+}
+.toast.show{opacity:1}
+[hidden]{display:none!important}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:4px 0 8px}
+.brand{font-size:26px;font-weight:800;letter-spacing:-.4px}
+.icon-btn{
+  width:42px;height:42px;border-radius:12px;border:1px solid var(--bd);background:var(--surface);
+  color:var(--txt);cursor:pointer;font-size:18px;display:inline-flex;align-items:center;justify-content:center;
+  flex:0 0 auto;transition:transform .08s ease,opacity .15s ease
+}
+.icon-btn:active{transform:scale(.95)}
+.icon-btn{position:relative}
+.icon-btn.locked::after{content:"🔒";position:absolute;bottom:0;right:0;font-size:9px;line-height:1}
+.tabs{
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;
+  background:var(--surface);border:1px solid var(--bd);border-radius:var(--r);padding:6px;
+  position:sticky;top:max(8px,env(safe-area-inset-top));z-index:5
+}
+.tab{
+  border:0;background:none;color:var(--mut);padding:12px 4px;border-radius:12px;cursor:pointer;
+  font-size:13px;font-weight:700;min-height:44px;transition:transform .08s ease,opacity .15s ease,background .15s ease
+}
+.tab[aria-selected="true"]{background:var(--acc);color:#fff}
+.tab[data-tab="plus"][aria-selected="true"]{background:var(--plus);color:#fff}
+.tab:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.tab.locked{opacity:.6}
+.panel{display:grid;gap:24px}
+.settings-overlay,.detail-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:flex-end;
+  justify-content:center;z-index:30;padding:16px
+}
+.settings-panel,.detail-panel{
+  width:100%;max-width:560px;background:var(--surface);border:1px solid var(--bd);
+  border-radius:20px 20px 14px 14px;padding:24px;display:grid;gap:20px;max-height:84vh;overflow:auto
+}
+.settings-head,.detail-head{display:flex;align-items:center;justify-content:space-between}
+.settings-title,.detail-title{font-size:18px;font-weight:700}
+.settings-section{display:grid;gap:10px}
+.settings-label{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.7px}
+.section-title{font-size:11px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px;margin-top:12px}
+.rank-note{margin-top:8px;min-width:0}
+.rank-note summary{font-size:12px;color:var(--mut);cursor:pointer;width:max-content;max-width:100%;list-style:none;text-decoration:underline;text-decoration-color:rgba(154,160,173,.4);text-underline-offset:3px}
+.rank-note summary::-webkit-details-marker{display:none}
+.rank-note summary::marker{content:""}
+.rank-note summary:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:4px}
+.rank-note p{font-size:12px;line-height:1.55;margin-top:6px;max-width:62ch}
+.detail-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.detail-stats .ds{border:1px solid var(--bd);border-radius:12px;padding:10px 12px;background:var(--surface-2);min-width:0;display:grid;gap:2px}
+.detail-stats .k{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}
+.detail-stats .v{font-size:14px;font-weight:600;overflow-wrap:anywhere}
+.detail-stats .v.up{color:var(--green)}
+.detail-stats .v.new{color:var(--acc)}
+#list .item{cursor:pointer}
+.open-hint{color:var(--mut);font-size:20px;line-height:1;flex:0 0 auto}
+
+.benefits{list-style:none;display:grid;gap:8px;margin-top:10px}
+.benefits li{font-size:14px;color:var(--txt);padding-left:18px;position:relative}
+.benefits li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--plus)}
+.form{display:grid;gap:10px;margin-top:12px}
+.input,.select{
+  width:100%;padding:10px 14px;border-radius:12px;border:1px solid var(--bd);
+  background:var(--surface-2);color:var(--txt);font-size:14px;min-height:42px
+}
+.lib-group{margin-top:16px}
+.code{font-family:ui-monospace,monospace;font-size:12px;background:var(--surface-2);padding:6px 10px;border-radius:8px;border:1px solid var(--bd);display:inline-block;word-break:break-all}
+  .db-status{font-size:12px;color:var(--mut)}.db-status.ok{color:var(--green)}
+  .db-details{border:1px solid var(--bd);border-radius:12px;padding:12px;background:var(--surface-2)}
+  .db-summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+  .db-summary::-webkit-details-marker{display:none}
+  .db-summary::marker{content:""}
+  .db-summary .settings-label{margin:0}
+  .db-body{display:grid;gap:10px;margin-top:10px}
+  .db-body .row{margin:0;gap:10px}
+.green-dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-right:4px;vertical-align:middle}
+.lock-icon{font-size:12px;margin-left:4px}
+.btn.danger{border-color:rgba(239,68,68,.45);background:rgba(239,68,68,.08);color:#fca5a5}
+.db-status.idle{color:var(--mut)}
+.badge-soft{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;padding:2px 8px;border-radius:999px;border:1px solid var(--bd);color:var(--mut);background:var(--surface-2)}
+.share-notice{border-color:rgba(239,68,68,.45);background:linear-gradient(180deg,rgba(239,68,68,.08),var(--surface))}
+@media (max-width:639px){
+  body{padding:16px 14px 40px}
+  .app{gap:20px}
+  .card{padding:20px}
+  .chip,.btn{padding:8px 12px;font-size:12px;min-height:38px}
+  .item{padding:16px;gap:12px;grid-template-columns:42px 1fr}
+  .rank{font-size:22px}
+  .title{font-size:15px}
+  .brand{font-size:22px}
+  .tab{font-size:12px}
+  .topbar{gap:12px}
+}
+@media (min-width:640px){
+  body{padding:32px 24px 56px}
+  .app{gap:40px}
+}
+@media (min-width:900px){
+  .card{padding:32px}
+  .item{padding:22px}
+}
+.trend{font-size:11px;font-weight:600;padding:2px 8px;border-radius:999px;border:1px solid var(--bd);color:var(--mut);white-space:nowrap;line-height:1.4}
+.trend.up{color:#22c55e;border-color:rgba(34,197,94,.35);background:rgba(34,197,94,.08)}
+.trend.new{color:var(--acc);border-color:rgba(59,130,246,.35);background:rgba(59,130,246,.08)}
+.wrapped-banner{border:1px solid var(--bd);background:var(--surface);border-radius:12px;padding:14px 16px;display:grid;gap:6px;margin-bottom:8px;justify-items:start}
+.wrapped-banner .btn{padding:7px 12px;font-size:12px;min-height:34px}
+.wrapped-banner .mut{font-size:12px}
+.wrapped-banner .title{font-size:15px;font-weight:700}
+.wrapped-section{display:grid;gap:10px;margin-top:16px}
+.wrapped-section h3{font-size:13px;font-weight:700;color:var(--mut);text-transform:uppercase;letter-spacing:.6px;margin:0}
+.wrapped-row{display:grid;grid-template-columns:32px 1fr;gap:10px;align-items:start;border:1px solid var(--bd);border-radius:12px;padding:12px;background:var(--surface)}
+.wrapped-pos{font-size:20px;font-weight:800;color:var(--acc);line-height:1}
+.wrapped-meta{font-size:12px;color:var(--mut);margin-top:2px}
+.kicker{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--mut)}
+.wrapped-lead{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:8px}
+.wrapped-card{border:1px solid var(--bd);border-left:3px solid var(--acc);border-radius:12px;padding:14px 16px;display:grid;gap:4px;min-width:0;cursor:pointer;background:var(--surface);color:var(--txt);font:inherit;text-align:left;line-height:1.3}
+.wrapped-card .kicker{text-align:left}
+.wrapped-card.surprise{border-left-color:#8b5cf6}
+.wrapped-card .title{font-size:17px;line-height:1.25}
+.wrapped-card:active{opacity:.9}
+.guest-hero{border:1px solid var(--bd);border-radius:var(--r);padding:18px;display:grid;gap:4px;background:var(--surface-2);margin-top:8px}
+.guest-hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.guest-name{font-size:24px;font-weight:800;letter-spacing:-.4px;line-height:1.2;overflow-wrap:anywhere}
+.guest-group{margin-top:18px;display:grid;gap:8px}
+.guest-group h3{font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--mut)}
+.guest-sub{font-size:12px;font-weight:600;color:var(--mut);margin-top:6px}
+.guest-row{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:center;border:1px solid var(--bd);border-radius:12px;padding:10px 12px;min-width:0;background:var(--surface)}
+.guest-row .gicon{font-size:14px;text-align:center}
+.guest-row .gbody{display:grid;gap:1px;min-width:0}
+.guest-row .gbody .mut{font-size:12px}
+.duel-box{border:1px solid rgba(59,130,246,.35);background:linear-gradient(180deg,rgba(59,130,246,.08),var(--surface));border-radius:var(--r);padding:16px;display:grid;gap:8px;margin-bottom:8px}
+.duel-box .title{font-size:15px;font-weight:700}
+.duel-options{display:grid;gap:8px}
+.duel-options .btn{white-space:normal;justify-content:flex-start;text-align:left;overflow-wrap:anywhere}
+.gate{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:28px 16px 40px}
+.gate-card{width:100%;max-width:560px;background:var(--surface);border:1px solid var(--bd);border-radius:20px;padding:24px;display:grid;gap:14px;margin:auto}
+.gate-card h1{font-size:22px;letter-spacing:-.4px;line-height:1.2}
+.cookie-banner{border:1px solid var(--bd);border-radius:12px;background:var(--surface-2);padding:14px}
+.checkline{display:flex;align-items:flex-start;gap:10px;font-size:14px;line-height:1.45;cursor:pointer}
+.checkline input{margin-top:3px;width:18px;height:18px;accent-color:var(--acc);flex:0 0 auto}
+.legal-links{font-size:12px;color:var(--mut);line-height:1.7}
+.legal-links a{color:var(--acc);text-decoration:none}
+.legal-links a:hover{text-decoration:underline}
+.auth-tabs{display:flex;gap:8px}
+.fl{display:grid;gap:5px;font-size:12px;color:var(--mut);font-weight:600}
+.auth-msg{font-size:13px;line-height:1.45;color:#fca5a5;min-height:18px}
+.auth-msg.ok{color:var(--green)}
+.pw-wrap{position:relative;display:block;min-width:0}
+.pw-wrap .input{padding-right:46px;width:100%}
+.pw-toggle{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:0;background:transparent;color:var(--mut);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;padding:0;transition:color .15s ease,background .15s ease}
+.pw-toggle:hover{color:var(--acc);background:rgba(59,130,246,.08)}
+.pw-toggle:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pw-toggle svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.profile-head{display:flex;align-items:center;gap:12px;min-width:0}
+.avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;border:1px solid var(--bd);flex:0 0 auto;background:var(--surface-2)}
+.avatar-fallback{width:48px;height:48px;border-radius:50%;border:1px solid var(--bd);background:var(--surface-2);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--acc);flex:0 0 auto}
+.plus-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px}
+.plus-card{border:1px solid var(--bd);border-radius:12px;background:var(--surface-2);padding:16px;display:grid;gap:4px;text-align:left;color:var(--txt);font:inherit;cursor:pointer;min-width:0}
+.plus-card .pl-title{font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px}
+.plus-card .pl-desc{font-size:12px;color:var(--mut);line-height:1.45}
+.plus-card .lock{font-size:12px;opacity:.8}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#catBar .chip{padding:10px 18px;font-size:14px;min-height:44px;font-weight:700}
+#catBar{margin-top:0;display:flex;gap:8px;flex-wrap:wrap}
+.vpin-wrap{background:none;border:0}
+.vpin{position:relative;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;border:2.5px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.35);transition:transform .16s ease,box-shadow .16s ease;cursor:pointer}
+.vpin::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:-1px;border:6px solid transparent;border-top-color:#fff;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+.vpin.cinema{background:linear-gradient(135deg,#7c3aed 0%,#ec4899 60%,#fb923c 100%)}
+.vpin.food{background:linear-gradient(135deg,#0ea5e9 0%,#10b981 70%,#84cc16 100%)}
+.vpin.sel{transform:scale(1.3);box-shadow:0 0 0 5px rgba(236,72,153,.3),0 6px 18px rgba(0,0,0,.45);animation:vpin-pop .3s ease}
+@keyframes vpin-pop{0%{transform:scale(.9)}60%{transform:scale(1.4)}100%{transform:scale(1.3)}}
+.vpin:active{transform:scale(1.15)}
+.zoom-far .vpin{width:26px;height:26px;font-size:12px;border-width:2px;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.zoom-far .vpin::after{border-width:4px;margin-top:0}
+.user-dot-wrap{background:none;border:0}
+.user-dot{position:relative;width:22px;height:22px}
+.user-dot::before{content:"";position:absolute;inset:-9px;border-radius:50%;background:rgba(26,115,232,.32);animation:userPulse 2.2s ease-out infinite}
+.user-dot::after{content:"";position:absolute;inset:0;border-radius:50%;background:#1a73e8;border:3px solid #fff;box-shadow:0 2px 10px rgba(26,115,232,.65)}
+@keyframes userPulse{0%{transform:scale(.45);opacity:.95}100%{transform:scale(1.9);opacity:0}}
+.map-spinner{width:28px;height:28px;border:3px solid rgba(255,255,255,.35);border-top-color:#ec4899;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#mapWrap{width:100%;overflow:hidden;position:relative;height:calc(100vh - 150px);min-height:400px;background:#0b1020}
+#panel-map{width:100%}
+#mapContainer{position:absolute;inset:0;z-index:0}
+#mapContainer .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.82) contrast(.95)}
+.map-topbar{position:absolute;top:8px;left:8px;right:auto;width:calc(100% - 16px);max-width:560px;z-index:560;display:grid;gap:7px;padding:8px;background:rgba(10,12,18,.86);border:1px solid rgba(255,255,255,.1);border-radius:16px;backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.map-searchrow{display:flex;gap:6px;align-items:center;min-width:0}
+.map-searchbox{position:relative;flex:1 1 60px;min-width:0}
+.map-searchbox .input{width:100%;min-width:0;padding:8px 11px;font-size:13px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:var(--txt)}
+.map-searchbox .input::placeholder{color:#8b93a5}
+.map-suggest{position:absolute;top:calc(100% + 6px);left:0;right:auto;width:100%;min-width:250px;max-width:calc(100vw - 48px);z-index:620;background:rgba(12,14,20,.98);border:1px solid rgba(255,255,255,.14);border-radius:14px;box-shadow:0 14px 34px rgba(0,0,0,.45);max-height:340px;overflow:auto;padding:4px;backdrop-filter:blur(14px)}
+.map-suggest-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;border:0;background:transparent;color:var(--txt);text-align:left;padding:9px 10px;border-radius:10px;cursor:pointer;font:inherit}
+.map-suggest-item:hover,.map-suggest-item:focus-visible{background:rgba(59,130,246,.16);outline:none}
+.map-suggest-item .ms-name{font-size:13px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.map-suggest-item .ms-meta{font-size:11px;color:var(--mut);line-height:1.3;overflow-wrap:anywhere}
+.map-suggest-empty{padding:10px 12px;font-size:12px;color:var(--mut)}
+.map-suggest-group{padding:8px 10px 4px;font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:#7c8598}
+.map-suggest-item.city{background:rgba(59,130,246,.08)}
+.map-suggest-item.city:hover,.map-suggest-item.city:focus-visible{background:rgba(59,130,246,.2)}
+.map-searchrow .btn{min-height:36px;padding:7px 10px;border-radius:10px;font-size:12px;flex:0 0 auto}
+.map-go{background:linear-gradient(135deg,#3b82f6,#8b5cf6);border-color:transparent;color:#fff}
+.map-loc{font-size:15px;padding:6px 8px;min-width:36px;background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.12);color:#e5e7eb}
+.map-filterrow{display:flex;gap:6px;align-items:center;min-width:0}
+.map-seg{display:flex;flex:1 1 auto;min-width:0;gap:3px;padding:3px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1)}
+.seg-btn{flex:1 1 0;min-width:0;border:0;background:transparent;color:#a7b0c0;font-size:13px;font-weight:700;padding:8px 4px;border-radius:9px;min-height:36px;cursor:pointer;white-space:nowrap;transition:background .15s ease,color .15s ease;display:inline-flex;align-items:center;justify-content:center;gap:5px}
+.seg-btn.on{background:linear-gradient(135deg,#3b82f6,#8b5cf6);color:#fff;box-shadow:0 4px 12px rgba(99,102,241,.35)}
+.seg-btn:focus-visible{outline:2px solid #818cf8;outline-offset:2px}
+.map-filterrow select{flex:0 0 auto;width:auto;padding:6px 6px;font-size:12px;min-height:36px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#e5e7eb}
+.map-statusbar{padding:9px 14px;background:rgba(12,14,20,.92);border-top:1px solid rgba(255,255,255,.06)}
+.map-status{font-size:12px;line-height:1.45;color:#a7b0c0;margin:0}
+.map-route-badge{position:absolute;top:124px;right:10px;z-index:520;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 12px;border-radius:999px;background:rgba(10,14,26,.95);border:1px solid rgba(59,130,246,.6);box-shadow:0 10px 28px rgba(0,0,0,.42);backdrop-filter:blur(12px);color:#fff;font-size:12px;font-weight:700;max-width:calc(100% - 20px)}
+.map-route-badge .mrb-ico{font-size:16px;line-height:1;flex:0 0 auto}
+.map-route-badge .mrb-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.map-route-badge .mrb-close{width:26px;height:26px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;cursor:pointer;font-size:12px;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;padding:0}
+.map-route-badge .mrb-close:hover{background:rgba(239,68,68,.25);border-color:rgba(239,68,68,.5)}
+.map-mini{min-height:28px;padding:4px 10px;font-size:11px;margin-left:6px;border-radius:999px}
+@media(max-width:360px){.map-topbar{padding:7px;gap:6px}.seg-btn{font-size:12px;padding:8px 2px}.map-searchrow .btn{padding:7px 8px}.map-loc{min-width:34px;padding:6px 6px}}
+#mapLoading{position:absolute;inset:0;z-index:450;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;background:rgba(8,12,22,.4);backdrop-filter:blur(1.5px)}
+.map-loading-txt{font-size:12px;font-weight:600;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+#mapContainer .leaflet-control-zoom{position:absolute;top:auto;bottom:96px;right:10px;left:auto;margin:0;border:0;box-shadow:0 4px 14px rgba(0,0,0,.25);border-radius:12px;overflow:hidden}
+#mapContainer .leaflet-control-zoom a{width:36px;height:36px;line-height:34px;font-size:18px;color:#1f2937;background:#fff;border-bottom:1px solid #e5e7eb}
+#mapContainer .leaflet-control-zoom a:hover{background:#f1f5ff;color:#2563eb}
+#mapContainer .leaflet-control-attribution{font-size:10px;background:rgba(255,255,255,.78);color:#334155;padding:2px 6px;border-radius:6px 0 0 0}
+#mapContainer .leaflet-control-attribution a{color:#2563eb}
+.map-sheet{position:fixed;left:0;right:0;bottom:0;z-index:70;background:rgba(15,18,28,.96);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);border-radius:22px 22px 0 0;padding:10px 16px calc(18px + env(safe-area-inset-bottom));max-height:74vh;overflow:auto;box-shadow:0 -10px 34px rgba(0,0,0,.5);max-width:620px;margin:0 auto}
+.map-sheet-handle{width:42px;height:4px;border-radius:99px;background:rgba(255,255,255,.25);margin:0 auto 10px}
+.map-sheet-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}
+.map-sheet-head .icon-btn{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#fff}
+#mapSheetTitle{font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.vs-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.vs-badge{font-size:11px;font-weight:800;letter-spacing:.4px;padding:3px 9px;border-radius:999px;color:#fff}
+.vs-badge.cinema{background:linear-gradient(135deg,#7c3aed,#ec4899)}
+.vs-badge.food{background:linear-gradient(135deg,#0ea5e9,#10b981)}
+.vs-state{font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+.vs-state.open{background:rgba(34,197,94,.16);color:#4ade80}
+.vs-state.closed{background:rgba(239,68,68,.16);color:#f87171}
+.vs-state.unknown{background:rgba(245,158,11,.16);color:#fbbf24}
+.vs-addr{margin-top:8px;font-size:13px;color:var(--mut);line-height:1.45}
+.vs-hours{margin-top:10px;background:var(--surface-2);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.5}
+.vs-k{font-size:10px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);margin-bottom:3px}
+.vs-route{margin-top:10px;display:flex;align-items:center;gap:10px;border-radius:14px;padding:11px 13px;background:linear-gradient(135deg,rgba(37,99,235,.24),rgba(59,130,246,.12));border:1px solid rgba(59,130,246,.45);font-size:13px;line-height:1.35}
+.vs-route-ico{font-size:20px;line-height:1}
+.vs-route-main{display:block;font-weight:800;font-size:15px}
+.vs-route .sub{display:block;font-size:11px;color:var(--mut);margin-top:1px}
+.vs-actions{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap}
+.vs-actions .btn{flex:1 1 140px;text-decoration:none;min-height:44px}
+.vs-site{background:linear-gradient(135deg,#3b82f6,#8b5cf6);border-color:transparent}
+.vs-nav{background:rgba(37,99,235,.16);border-color:rgba(59,130,246,.55);color:#bfdbfe}
+.tabs{display:none!important}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;background:var(--surface);border-top:1px solid var(--bd);padding:6px 8px calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(8px)}
+.bnav-item{border:0;background:none;color:var(--mut);padding:6px 2px;border-radius:12px;cursor:pointer;font-size:11px;font-weight:600;min-height:46px;display:grid;place-items:center;gap:2px;line-height:1.1}
+.bnav-item .ico{font-size:18px}
+.bnav-item[aria-selected="true"]{color:var(--acc);background:rgba(59,130,246,.1)}
+#mapWrap{width:100%}
+#panel-map{width:100%}
+.trust-note{font-size:11px;color:var(--mut);text-align:center;opacity:.75;margin:8px 0 4px}
+body{padding-bottom:88px;overflow-x:hidden}
+html{overflow-x:hidden}
+.app{min-width:0;max-width:100%}
+#mapWrap{overflow:hidden}
+@media(max-width:420px){.settings-panel,.detail-panel{max-width:100%;padding:16px}.card{padding:16px}}
+/* ---------- UI restructure: nav, home, library, profile & settings ---------- */
+.bottom-nav{grid-template-columns:repeat(4,1fr)}
+.topbar{justify-content:flex-end;padding:0;margin-bottom:-22px;min-height:42px}
+.profile-btn{width:46px;height:46px;border-radius:50%;font-size:20px;background:linear-gradient(135deg,rgba(59,130,246,.22),rgba(139,92,246,.22));border-color:rgba(59,130,246,.4)}
+.home-card{padding-top:24px}
+.tonight-pick{min-height:52px;font-size:15px;font-weight:800;border:0;border-radius:14px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);box-shadow:0 6px 18px rgba(99,102,241,.35);margin-top:16px}
+.home-rank-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:20px}
+.home-rank-head .section-title{margin:0;font-size:13px;letter-spacing:.5px;color:var(--txt)}
+.home-rank-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.home-rank-tools #updatedAt{font-size:11px;opacity:.75}
+.home-recalc{min-height:30px;padding:5px 10px;font-size:11px;border-radius:999px}
+.rank-note summary{text-decoration:none;font-size:15px;padding:2px 0 0;line-height:1}
+#libSectionBar{gap:6px;flex-wrap:wrap}
+#libSectionBar .chip{min-width:0;padding:8px 11px;font-size:12px;line-height:1.1;font-weight:700}
+.lib-head{font-size:13px;font-weight:700;color:var(--txt);letter-spacing:.2px;margin-top:16px;margin-bottom:4px;line-height:1.2}
+.lib-empty{font-size:13px;color:var(--mut);opacity:.85;margin-top:8px;text-align:left;padding:10px 12px;border:1px dashed var(--bd);border-radius:12px;background:var(--surface-2)}
+.lib-card .item-actions .btn{min-width:0;padding:7px 10px;font-size:12px;line-height:1.1;min-height:34px}
+.lib-share{width:100%;margin-top:10px;border-radius:12px;min-height:42px;font-size:13px;line-height:1.1}
+.settings-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:flex-end;justify-content:center;z-index:80;padding:16px;animation:vFadeIn .15s ease-out}
+.settings-panel{width:100%;max-width:540px;background:var(--surface);border:1px solid var(--bd);border-radius:22px 22px 14px 14px;display:flex;flex-direction:column;max-height:86vh;overflow:hidden;padding:0;gap:0;box-shadow:0 20px 50px rgba(0,0,0,.45);animation:vPanelUp .18s ease-out}
+.settings-head{padding:14px 18px;border-bottom:1px solid var(--bd);flex:0 0 auto}
+.settings-body{padding:16px 18px 18px;overflow:auto;display:grid;gap:12px}
+.settings-close{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.06)}
+.settings-section{display:grid;gap:10px;border:1px solid var(--bd);border-radius:14px;background:var(--surface-2);padding:14px}
+.settings-section .chips{margin-top:0}
+.settings-section .btn.wide{margin-top:0}
+.settings-blocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ps-block{display:flex;align-items:center;gap:8px;min-height:50px;padding:10px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--surface);color:var(--txt);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-align:left;min-width:0}
+.ps-block:active{transform:scale(.98)}
+.ps-block:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.duel-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px;z-index:75;animation:vFadeIn .15s ease-out}
+.duel-panel{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--bd);border-radius:20px;padding:16px 18px 18px;display:grid;gap:10px;box-shadow:0 18px 44px rgba(0,0,0,.5);animation:vPanelUp .18s ease-out}
+.duel-panel .settings-head{padding:0 0 4px;border:0}
+.duel-panel .duel-box{border:0;background:transparent;padding:0;margin:0}
+@keyframes vFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes vPanelUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(min-width:640px){.settings-overlay,.duel-overlay{align-items:center}.settings-panel{border-radius:20px}}
+@media(max-width:420px){.settings-head{padding:12px 14px}.settings-body{padding:14px}}
+@media(max-width:480px){#catBar.home-cats{flex-wrap:nowrap}#catBar.home-cats .chip{flex:1 1 0;padding:9px 4px;font-size:12px;min-width:0}}
+</style>
+</head>
+<body>
+<!-- Consenso iniziale: l'app non parte senza consenso esplicito. -->
+<div class="gate" id="consentGate" hidden role="dialog" aria-modal="true" aria-labelledby="consentTitle">
+  <div class="gate-card">
+    <strong class="brand">Verve</strong>
+    <h1 id="consentTitle">Prima di entrare</h1>
+    <p class="mut" id="consentText"></p>
+    <div class="cookie-banner">
+      <strong id="cookieTitle" style="font-size:13px"></strong>
+      <p class="mut" id="cookieText" style="margin-top:6px;font-size:13px"></p>
+      <div class="row" style="margin-top:10px">
+        <button type="button" class="btn pri" id="cookieAccept"></button>
+        <button type="button" class="btn" id="cookieReject"></button>
+      </div>
+    </div>
+    <label class="checkline" for="consentCheck">
+      <input type="checkbox" id="consentCheck">
+      <span id="consentCheckText"></span>
+    </label>
+    <p class="legal-links" id="consentLegal"></p>
+    <button type="button" class="btn pri wide" id="consentEnter" disabled style="margin-top:0"></button>
+  </div>
+</div>
+
+<!-- Accesso: senza sessione si vede solo questa schermata. -->
+<div class="gate" id="authGate" hidden role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <div class="gate-card">
+    <strong class="brand">Verve</strong>
+    <h1 id="authTitle"></h1>
+    <p class="mut" id="authHint" style="font-size:13px"></p>
+    <div class="auth-tabs" id="authTabs" role="group" aria-label="Accesso">
+      <button type="button" class="chip on" data-auth="login" id="authTabLogin" aria-pressed="true"></button>
+      <button type="button" class="chip" data-auth="signup" id="authTabSignup" aria-pressed="false"></button>
+    </div>
+    <form id="authForm" novalidate style="display:grid;gap:10px">
+      <label class="fl" id="authNameWrap" hidden><span id="authNameLabel"></span><input class="input" id="authName" autocomplete="nickname" maxlength="32"></label>
+      <label class="fl"><span>Email</span><input class="input" id="authEmail" type="email" autocomplete="email" maxlength="254" required></label>
+      <label class="fl"><span>Password</span><div class="pw-wrap"><input class="input" id="authPass" type="password" autocomplete="current-password" minlength="8" maxlength="72" required><button type="button" class="pw-toggle" id="authPassToggle" aria-label="Mostra password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg></button></div></label>
+      <p class="mut" id="authPassHint" style="font-size:11px;line-height:1.4"></p>
+      <button type="submit" class="btn pri wide" id="authSubmit" style="margin-top:0"></button>
+      <button type="button" class="btn wide" id="forgotPassBtn" style="margin-top:0">Password dimenticata?</button>
+    </form>
+    <button type="button" class="btn wide" id="resendConfirmBtn" hidden style="margin-top:0">Reinvia email di conferma</button>
+    <button type="button" class="btn wide" id="googleBtn" style="margin-top:0"></button>
+    <p class="auth-msg" id="authMsg" role="alert"></p>
+    <p class="legal-links" id="authLegal"></p>
+  </div>
+</div>
+
+<div class="app" id="app" hidden>
+  <header class="topbar">
+    <button type="button" class="icon-btn profile-btn" id="settingsBtn" aria-label="Profilo e impostazioni" aria-haspopup="dialog">👤</button>
+  </header>
+
+  <div class="wrapped-banner share-notice" id="shareNotice" role="alert" hidden>
+    <p class="mut" id="shareNoticeText"></p>
+  </div>
+
+
+  <div class="settings-overlay" id="settingsOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle" aria-hidden="true">
+    <div class="settings-panel">
+      <div class="settings-head">
+        <strong class="settings-title" id="settingsTitle">Profilo &amp; Impostazioni</strong>
+        <button type="button" class="icon-btn settings-close" id="closeSettings" aria-label="Chiudi">✕</button>
+      </div>
+      <div class="settings-body">
+        <div class="settings-section">
+          <span class="settings-label" id="profileLabel">👤 Profilo</span>
+          <label class="fl"><span id="profileUserLabel"></span><input class="input" id="profileUser" maxlength="32" autocomplete="nickname"></label>
+          <button type="button" class="btn pri wide settings-action" id="profileSave"></button>
+        </div>
+        <div class="settings-section">
+          <span class="settings-label" id="langLabel">Lingua</span>
+          <div class="chips" id="langBar" role="group" aria-label="Lingua">
+            <button type="button" class="chip on" data-lang="it">IT</button>
+            <button type="button" class="chip" data-lang="en">EN</button>
+            <button type="button" class="chip" data-lang="fr">FR</button>
+          </div>
+        </div>
+        <div class="settings-section">
+          <span class="settings-label" id="marketLabel">Mercato</span>
+          <div class="chips" id="countryBar" role="group" aria-label="Paese">
+            <button type="button" class="chip on" data-c="IT">🇮🇹 Italia</button>
+            <button type="button" class="chip" data-c="FR">🇫🇷 France</button>
+            <button type="button" class="chip" data-c="ES">🇪🇸 España</button>
+            <button type="button" class="chip" data-c="EN">🇬🇧 UK/EN</button>
+            <button type="button" class="chip" data-c="GL">🌍 Global</button>
+          </div>
+        </div>
+        <div class="settings-section">
+          <span class="settings-label">✨ Sezioni</span>
+          <div class="settings-blocks" id="settingsSections">
+            <button type="button" class="ps-block" data-open-tab="wrapped">🏆<span>Wrapped</span></button>
+            <button type="button" class="ps-block" data-open-tab="ticket" data-open-anchor="ticketCard">🎟️<span>Ticket</span></button>
+            <button type="button" class="ps-block" data-open-tab="ticket" data-open-anchor="xpCard">⭐<span>XP</span></button>
+            <button type="button" class="ps-block" data-open-tab="plus">✨<span>Plus</span></button>
+          </div>
+        </div>
+        <div class="settings-section">
+          <span class="settings-label" id="sessionLabel">Sessione</span>
+          <button type="button" class="btn wide settings-action" id="logoutBtn"></button>
+          <button type="button" class="btn danger wide settings-action" id="deleteAccount"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="duel-overlay" id="duelModal" hidden role="dialog" aria-modal="true" aria-labelledby="duelModalTitle" aria-hidden="true">
+    <div class="duel-panel">
+      <div class="settings-head">
+        <strong class="settings-title" id="duelModalTitle">⚡ Sfida Lampo</strong>
+        <button type="button" class="icon-btn settings-close" id="closeDuel" aria-label="Chiudi">✕</button>
+      </div>
+      <div id="dailyDuel" class="duel-box" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="detail-overlay" id="detailOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+    <div class="detail-panel">
+      <div class="detail-head">
+        <strong class="detail-title" id="detailTitle"></strong>
+        <button type="button" class="icon-btn" id="closeDetail" aria-label="Chiudi">✕</button>
+      </div>
+      <div id="detailTrailer"></div>
+      <div class="detail-stats" id="detailMeta"></div>
+      <div class="item-actions" id="detailActions"></div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-wrapped" role="tabpanel" aria-labelledby="tab-wrapped" hidden>
+  <section class="card">
+    <div class="row">
+      <strong id="wrappedTitle">Wrapped settimanale</strong>
+    </div>
+    <p class="mut" id="wrappedSub" style="margin-top:4px"></p>
+    <div id="wrappedContent" style="margin-top:8px"></div>
+  </section>
+  </div>
+
+  <div class="panel" id="panel-search" role="tabpanel" aria-labelledby="tab-search" hidden>
+  <section class="card">
+    <strong>Cerca</strong>
+    <p class="mut" style="margin-top:4px;font-size:12px">Cerca film, serie TV e giochi. Scegli se guardarli a casa o al cinema.</p>
+    <input id="searchInput" class="input" type="search" placeholder="Cerca titolo..." autocomplete="off" aria-label="Cerca un titolo" style="margin-top:10px">
+    <div class="search-mode" id="searchMode" role="group" aria-label="Modalità di ricerca">
+      <button type="button" class="search-mode-btn on" data-search-mode="home" aria-pressed="true"><span class="sm-main">🏠 A casa</span><span class="sm-sub">Streaming e classifica</span></button>
+      <button type="button" class="search-mode-btn" data-search-mode="cinema" aria-pressed="false"><span class="sm-main">🍿 Al cinema</span><span class="sm-sub">Orari in sala vicino a te</span></button>
+    </div>
+    <div class="search-near" id="searchNear" hidden>
+      <span class="search-near-label" id="searchNearLabel">📍 Posizione</span>
+      <select id="searchRegion" class="select search-region" aria-label="Regione di riferimento"></select>
+    </div>
+    <div id="searchList" aria-live="polite" style="margin-top:8px"></div>
+  </section>
+  </div>
+
+  <div class="panel" id="panel-top" role="tabpanel" aria-labelledby="tab-top">
+  <section class="card home-card">
+    <div class="chips home-cats" style="margin-top:0" id="catBar" role="group" aria-label="Categoria">
+      <button type="button" class="chip on" data-cat="movie">🎬 Film</button>
+      <button type="button" class="chip" data-cat="series">📺 Serie TV</button>
+      <button type="button" class="chip" data-cat="game">🎮 Giochi</button>
+    </div>
+    <div id="timeWrap">
+      <p class="section-title" id="timeLabel" style="margin-top:14px">Tempo libero</p>
+      <div class="chips" style="margin-top:4px" id="timeBar" role="group" aria-labelledby="timeLabel">
+        <button type="button" class="chip on" data-time="all"></button>
+        <button type="button" class="chip" data-time="short"></button>
+        <button type="button" class="chip" data-time="long"></button>
+      </div>
+    </div>
+    <div id="gameTypeWrap" hidden>
+      <p class="section-title" id="gameTypeLabel" style="margin-top:14px">Tipo di gioco</p>
+      <div class="chips" style="margin-top:4px" id="gameBar" role="group" aria-labelledby="gameTypeLabel">
+        <button type="button" class="chip on" data-gametype="all"></button>
+        <button type="button" class="chip" data-gametype="paid"></button>
+        <button type="button" class="chip" data-gametype="free"></button>
+      </div>
+    </div>
+    <button type="button" class="btn pri wide tonight-pick" id="pickForMe"></button>
+    <div class="home-rank-head">
+      <p class="section-title" id="rankTitle">Classifica</p>
+      <div class="home-rank-tools">
+        <span class="mut" id="updatedAt"></span>
+        <button type="button" class="btn home-recalc" id="recalc"></button>
+      </div>
+    </div>
+    <div id="list" aria-live="polite"></div>
+    <details class="rank-note">
+      <summary id="rankNoteTitle" aria-label="Come funziona la classifica">ℹ️</summary>
+      <p class="mut" id="rankNoteText"></p>
+    </details>
+  </section>
+  <div class="wrapped-banner" id="wrappedBanner" hidden>
+    <strong class="title" id="wrappedBannerTitle"></strong>
+    <p class="mut" id="wrappedBannerText"></p>
+    <button type="button" class="btn pri" id="wrappedBannerBtn"></button>
+  </div>
+  </div>
+
+  <div class="panel" id="panel-plus" role="tabpanel" aria-labelledby="tab-plus" hidden>
+  <section class="card plus-box">
+    <div class="row">
+      <strong id="plusTitle">✨ Plus · Il Mio Mondo</strong>
+      <span class="badge-soft" id="plusBadge">🔒 Bloccato</span>
+    </div>
+    <p class="mut" id="plusDesc" style="margin-top:6px"></p>
+    <div class="plus-grid" id="plusGrid"></div>
+    <p class="mut" id="plusPreview" style="margin-top:10px;font-size:12px;opacity:.8"></p>
+  </section>
+  </div>
+
+  <div class="panel" id="panel-ticket" role="tabpanel" aria-labelledby="tab-ticket" hidden>
+  <section class="card" id="xpCard">
+    <div class="row">
+      <strong id="lvlTitle">Livello Explorer · 2/5</strong>
+      <span class="rank free" id="lvlBadge">GRATIS</span>
+    </div>
+    <div class="bar"><i id="lvlBar"></i></div>
+    <p class="mut" id="lvlSub">Segna i titoli visti o giocati per salire di grado</p>
+    <p class="mut" id="xpLimit" style="margin-top:4px"></p>
+  </section>
+
+  <section class="card" id="ticketCard">
+    <strong id="tkHeader">🎟️ Ticket della Serata</strong>
+    <p class="mut" id="tkHint" style="margin-top:4px">Scegli un titolo dalla classifica per generare il pass.</p>
+    <div class="ticket" id="ticketBox"></div>
+  </section>
+  </div>
+
+  <div class="panel" id="panel-library" role="tabpanel" aria-labelledby="tab-library" hidden>
+  <section class="card lib-card">
+    <div class="chips" style="margin-top:0" id="libSectionBar" role="group" aria-label="Sezione libreria">
+      <button type="button" class="chip on" data-libsec="movie" aria-label="Film" title="Film">🎬 Film</button>
+      <button type="button" class="chip" data-libsec="series" aria-label="Serie TV" title="Serie TV">📺 Serie TV</button>
+      <button type="button" class="chip" data-libsec="game" aria-label="Videogiochi" title="Videogiochi">🎮 Giochi</button>
+      <button type="button" class="chip" data-libsec="recover" aria-label="Da recuperare" title="Da recuperare">🔖 Da recuperare</button>
+    </div>
+    <div id="libContent" style="margin-top:8px"></div>
+    <button type="button" class="btn pri lib-share" id="shareLibBtn" aria-label="Condividi" title="Condividi">🔗 Condividi</button>
+  </section>
+  </div>
+<div class="panel" id="panel-map" role="tabpanel" aria-labelledby="tab-map" hidden>
+  <section class="card" style="padding:0;overflow:hidden;position:relative">
+    <div id="mapWrap">
+      <div id="mapContainer"></div>
+      <div id="mapTopBar" class="map-topbar">
+        <div class="map-searchrow">
+          <div class="map-searchbox">
+            <input id="mapCity" class="input" type="search" placeholder="Cerca un cinema" autocomplete="off" aria-label="Cerca cinema per nome, città o regione" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="mapSuggest">
+            <div id="mapSuggest" class="map-suggest" hidden role="listbox" aria-label="Suggerimenti cinema"></div>
+          </div>
+          <button type="button" class="btn pri map-go" id="mapCityBtn">Cerca</button>
+          <button type="button" class="btn map-loc" id="mapRecenter" title="La mia posizione" aria-label="La mia posizione">🎯</button>
+          <button type="button" class="btn map-loc" id="mapItaly" title="Tutti i cinema d'Italia" aria-label="Mostra tutti i cinema d'Italia">🇮🇹</button>
+        </div>
+        <div class="map-filterrow">
+          <div class="map-seg" role="tablist" aria-label="Categoria mappa">
+            <button type="button" class="seg-btn on" data-mapcat="cinema" role="tab" aria-selected="true">🎬 Cinema</button>
+            <button type="button" class="seg-btn" data-mapcat="restaurant" role="tab" aria-selected="false">🍕 Ristoranti</button>
+          </div>
+          <select id="mapRadius" aria-label="Raggio ricerca cinema">
+            <option value="30000">30 km</option>
+            <option value="40000" selected>40 km</option>
+            <option value="50000">50 km</option>
+            <option value="80000">80 km</option>
+          </select>
+        </div>
+      </div>
+      <div id="mapLoading" hidden><div class="map-spinner"></div><span class="map-loading-txt">Carico cinema e locali…</span></div>
+      <div id="mapRouteBadge" class="map-route-badge" hidden role="status" aria-live="polite">
+        <span class="mrb-ico" aria-hidden="true">🚗</span>
+        <span id="mapRouteText" class="mrb-text"></span>
+        <button type="button" id="mapRouteCancel" class="mrb-close" aria-label="Chiudi percorso" title="Chiudi percorso">✕</button>
+      </div>
+    </div>
+    <div class="map-statusbar"><p class="map-status" id="mapStatus" aria-live="polite"></p></div>
+  </section>
+</div>
+</div>
+<div id="mapSheet" class="map-sheet" hidden role="dialog" aria-label="Dettagli luogo">
+  <div class="map-sheet-handle" aria-hidden="true"></div>
+  <div class="map-sheet-head">
+    <strong id="mapSheetTitle"></strong>
+    <button type="button" class="icon-btn" id="mapSheetClose" aria-label="Chiudi">✕</button>
+  </div>
+  <div id="mapSheetContent"></div>
+</div>
+<nav class="bottom-nav" id="bottomNav" aria-label="Navigazione">
+  <button type="button" class="bnav-item" data-tab="top" aria-selected="true"><span class="ico">🏠</span><span>Home</span></button>
+  <button type="button" class="bnav-item" data-tab="search" aria-selected="false"><span class="ico">🔍</span><span>Cerca</span></button>
+  <button type="button" class="bnav-item" data-tab="map" aria-selected="false"><span class="ico">🗺️</span><span>Mappa</span></button>
+  <button type="button" class="bnav-item" data-tab="library" aria-selected="false"><span class="ico">📚</span><span>Libreria</span></button>
+</nav>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="verve-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="verve-auth.js"></script>
+<script src="cinemas-data.js"></script>
+<script src="verve-map.js"></script>
+<script>
+const I18N={
+  it:{tagline:"Scopri cosa guardare o giocare oggi, senza perdere tempo.",lvl:"Livello Explorer",sub:"Segna i titoli visti o giocati per salire di grado",pick:"Scegli",done:"Già visto",doneSeen:"Già visto ✓",plusTitle:"✨ Plus · Il Mio Mondo",plusOn:"Plus Attivo",plusOff:"Attiva Plus",plusDesc:"Sblocca la Top 50 completa e la ricerca serale più ampia.",badgeFree:"GRATIS",badgePlus:"PLUS",tkHead:"🎟️ Ticket della Serata",tkHint:"Scegli un titolo dalla classifica per generare il pass.",tkReady:"PASS SERATA PRONTO",trend:"Indice Trend",empty:"Nessun titolo con questi filtri.",emptyFilter:"Allarga i filtri.",max:"Livello massimo raggiunto 🏆",
+    time:"Tempo libero",all:"Tutti",short:"≤ 90 min",long:"90+ min",forMe:"Consiglio stasera",rankTitle:"Classifica",share:"Condividi",copy:"Copia",copied:"Ticket copiato negli appunti ✓",shared:"Ticket condiviso ✓",fail:"Condivisione non riuscita",code:"Codice",reset:"Reset filtri",more:"Mostra altri",forMeHint:"Scelto in base al tempo che hai.",xpLeft:"Punti oggi: {n}/{max} · restano {r}",xpEnd:"Limite di oggi raggiunto: titolo salvato, 0 XP.",catLabel:"Categoria",catMovie:"Film",catSeries:"Serie TV",catGame:"Giochi",
+    tabTop:"Top 10",tabPlus:"Plus",tabTicket:"Ticket & XP",tabLibrary:"Libreria",today:"Aggiornato oggi",on:"Aggiornato il",recalc:"↻ Ricalcola",recalcDone:"Classifica ricalcolata ✓",calc:"alle",settings:"Profilo & Impostazioni",close:"Chiudi",langLabel:"Lingua",marketLabel:"Mercato",plusBenefits:"Top 50 completa · Ricerca serale più ampia",
+    libTitle:"Libreria personale",libHint:"I titoli si aggiungono automaticamente dai dettagli.",libAdd:"Aggiungi titolo",libName:"Nome titolo",libType:"Tipo",libStatus:"Stato",libAddBtn:"Aggiungi",libWatching:"In corso",libSeen:"Visto",libEmptyWatching:"Nessun titolo in corso.",libEmptySeen:"Nessun titolo nello storico.",libRemove:"Rimuovi",libMarkWatching:"In corso",libMarkSeen:"Visto",libWatchingTitle:"In corso",libSeenTitle:"Storico",
+    accTitle:"Account",accHint:"Scegli un nome e condividi il tuo codice.",codeLabel:"Il tuo codice:",copyCode:"Copia codice",copiedCode:"Codice copiato ✓",
+    dbLabel:"Database condiviso",dbHelp:"Incolla URL e chiave pubblica (anon) di Supabase. Lascia vuoto per uso locale.",dbSave:"Salva",dbClear:"Rimuovi",dbStatusOk:"Configurato",dbStatusNo:"Non configurato",
+    detailSeen:"Ho già visto",detailConfirm:"Conferma visione",detailPlayed:"Ho giocato",detailConfirmGame:"Conferma",detailStartSeries:"Inizia Serie TV",detailPick:"Pass serata",
+    libSectionMovie:"Film",libSectionSeries:"Serie TV",libSectionGame:"Videogiochi",libInVision:"In visione",libFinish:"Ho finito",libDuplicate:"Già presente nello storico",libAdded:"Aggiunto allo storico ✓",libSeriesAdded:"Serie aggiunta in visione ✓",libMaxSeries:"Hai già 2 serie in visione: finiscine una per aggiungerne un'altra.",libShare:"Condividi",libShared:"Link copiato ✓",libGuestTitle:"Libreria di {name}",lockedMsg:"Accedi per usare questa funzione",trailer:"Trailer",playTrailer:"Guarda il trailer",watchTrailerYT:"Guarda il trailer su YouTube",gameType:"Tipo di gioco",gameAll:"Tutti i giochi",gamePaid:"Giochi normali",gameFree:"Giochi gratis",gamePaidLabel:"Gioco normale",gameFreeLabel:"Gioco gratis",libRecover:"Da recuperare",libRecoverEmpty:"Nessun titolo da recuperare.",libRecoverSave:"Salvato in Da recuperare ✓",libMoveWatching:"In visione",libMoveSeen:"Già visto",btnRecover:"Da recuperare",trendUp:"In salita",trendStable:"Stabile",trendNew:"Nuovo ingresso",tabWrapped:"Wrapped",wrappedTitle:"Wrapped settimanale",wrappedSub:"I 3 migliori per categoria, il titolo più costante e la sorpresa della settimana.",wrappedBannerTitle:"Il tuo Wrapped settimanale è pronto",wrappedBannerText:"Sono passati alcuni giorni: guarda il riepilogo della settimana.",wrappedBannerBtn:"Apri il Wrapped",wrappedTop3:"Top 3 {cat}",wrappedScore:"Punteggio settimana",wrappedConsistency:"Costanza {n}/7",wrappedEmpty:"Nessun dato settimanale.",wrappedDetail:"Dettaglio",duelTitle:"Sfida Lampo del Giorno",duelQuestion:"Cosa sceglieresti oggi?",duelResult:"Hai scelto: {title}",duelDetail:"Apri dettaglio / Trailer",duelRecover:"Da recuperare",duelVoted:"Hai già votato oggi",weekActive:"Attivo {n}/7 giorni questa settimana",guestName:"Ospite",shareInvalid:"Link non valido, revocato o incompleto",dbInactive:"Non attivo · solo locale",dbNote:"Questa sezione non è ancora collegata a un database: nessun dato viene sincronizzato. Tutto resta su questo dispositivo. In futuro, se aggiungerai credenziali, usa solo la chiave pubblica (anon).",dangerLabel:"Dati locali",dangerHelp:"Rimuove da questo browser nome, libreria, XP, preferenze e dati della sfida.",dangerBtn:"Cancella dati locali",dangerConfirm:"Cancellare tutti i dati locali? L'operazione non si può annullare.",plusPreview:"Modalità anteprima: nessun pagamento attivo. Lo sblocco reale richiederà una verifica sul server.",rankNoteTitle:"Come funziona la classifica",rankNoteText:"Punteggio di tendenza da 0 a 100 per mercato. Il numero è la posizione in classifica, non un voto esterno.",dCat:"Categoria",dDur:"Durata",dType:"Tipo di gioco",dScore:"Punteggio",dTrend:"Andamento",dMarket:"Mercato",wrappedLeadTitle:"Il titolo che ha dominato la settimana",wrappedSurpriseTitle:"La sorpresa della settimana",wrappedHold:"in classifica {n} di {days} giorni",wrappedJump:"da #{from} a #{to}",guestKicker:"Libreria condivisa",guestReadOnly:"Sola lettura",guestInVision:"In visione ora",guestSeen:"Consigliati dallo storico",guestRecover:"Da recuperare",guestEmpty:"Questa libreria condivisa è vuota.",guestCount:"{n} titoli",guestNoWatch:"Nessuna serie in visione.",guestNoSeen:"Nessun titolo completato.",consentTitle:"Prima di entrare",consentText:"Verve è gratuita. Per usarla serve il tuo consenso al trattamento dei dati descritto nella Privacy Policy.",cookieTitle:"Cookie e memoria locale",cookieText:"Usiamo solo la memoria tecnica necessaria (lingua, accesso). Nessun cookie pubblicitario, nessuna profilazione, nessuna vendita di dati.",cookieAccept:"Accetta",cookieReject:"Rifiuta",consentCheck:"Ho letto e accetto Privacy e Termini",consentEnter:"Entra",privacyLink:"Privacy Policy",termsLink:"Termini di Servizio",authTitle:"Accedi a Verve",authHint:"La libreria e la condivisione richiedono un account. Senza account puoi solo vedere una libreria condivisa.",authLogin:"Accedi",authSignup:"Registrati",authNameLabel:"Username",authSubmitLogin:"Accedi",authSubmitSignup:"Crea account",authGoogle:"Continua con Google",authPassHint:"Minimo 8 caratteri. La password non passa mai da questa pagina: la gestisce Supabase.",authCheckEmail:"Account creato. Conferma la tua email, poi accedi.",authNotConfigured:"Servizio account non configurato: aggiungi URL e chiave pubblica in verve-config.js.",authBadCreds:"Email o password errati. Controlla con l\'icona occhio oppure usa 'Password dimenticata?'.",authEmailNotConfirmed:"Conferma prima la tua email dal link ricevuto nella posta.",authEmailExists:"Questa email è già registrata. Passa ad Accedi oppure clicca su 'Password dimenticata?'.",resendConfirmLabel:"Reinvia email di conferma",authLocked:"Troppi tentativi. Riprova tra {min} minuti.",authInvalidEmail:"Inserisci un indirizzo email valido.",authWeakPassword:"La password deve avere almeno 8 caratteri.",authInvalidUser:"Lo username deve avere da 2 a 32 caratteri.",authSignupFail:"Registrazione non riuscita. Riprova.",authGeneric:"Errore di accesso. Riprova.",profileLabel:"Profilo",profileUser:"Username",profileSave:"Salva username",profileSaved:"Profilo aggiornato ✓",avatarLabel:"Foto",avatarHint:"JPG, PNG o WebP, massimo 2 MB. Opzionale.",shareLabel:"Link condiviso",copyShare:"Copia link",shareCopied:"Link copiato ✓",revokeShare:"Revoca condivisione",revokeConfirm:"Revocare il link? Il vecchio link smetterà subito di funzionare.",revoked:"Nuovo link creato ✓",shareHint:"Chi apre il link vede solo username e titoli, in sola lettura.",sessionLabel:"Sessione",logout:"Logout",deleteLabel:"Elimina account",deleteHint:"Cancella account, libreria, avatar e link pubblico. L'operazione non si può annullare.",deleteAccountBtn:"Elimina account",deleteConfirm:"Eliminare l'account e tutti i dati? Operazione irreversibile.",deleteConfirm2:"Ultima conferma: eliminare davvero tutto?",deleted:"Account eliminato.",syncFail:"Salvataggio non riuscito. Controlla la connessione.",plusBadge:"🔒 Bloccato",plusLockedMsg:"Disponibile prossimamente",plusLockedNote:"Nessun pagamento attivo. Le card Plus restano bloccate finché il titolare non le attiva.",plusCards:[["Top 50 completa","Tutti i titoli, oltre la Top 10."],["Ricerca serata","Filtri più ampi per scegliere stasera."],["Statistiche","I tuoi numeri e il ritmo settimanale."],["Badge","Riconoscimenti sul profilo."]]},
+  en:{tagline:"Find what to watch or play today, without wasting time.",lvl:"Explorer Level",sub:"Log watched or played titles to rank up",pick:"Pick",done:"Already seen",doneSeen:"Seen ✓",plusTitle:"✨ Plus · My World",plusOn:"Plus Active",plusOff:"Activate Plus",plusDesc:"Unlock the full Top 50 and a wider evening search.",badgeFree:"FREE",badgePlus:"PLUS",tkHead:"🎟️ Tonight's Ticket",tkHint:"Pick any title from the chart to generate your pass.",tkReady:"TONIGHT PASS READY",trend:"Trend Score",empty:"No titles match these filters.",emptyFilter:"Widen filters.",max:"Top level reached 🏆",
+    time:"Free time",all:"All",short:"≤ 90 min",long:"90+ min",forMe:"Tonight's pick",rankTitle:"Chart",share:"Share",copy:"Copy",copied:"Ticket copied to clipboard ✓",shared:"Ticket shared ✓",fail:"Sharing failed",code:"Code",reset:"Reset filters",more:"Show more",forMeHint:"Picked by your available time.",xpLeft:"Points today: {n}/{max} · {r} left",xpEnd:"Daily limit reached: title saved, 0 XP.",catLabel:"Category",catMovie:"Movie",catSeries:"TV Series",catGame:"Games",
+    tabTop:"Top 10",tabPlus:"Plus",tabTicket:"Ticket & XP",tabLibrary:"Library",today:"Updated today",on:"Updated on",recalc:"↻ Recalculate",recalcDone:"Chart recalculated ✓",calc:"at",settings:"Profile & Settings",close:"Close",langLabel:"Language",marketLabel:"Market",plusBenefits:"Full Top 50 · Wider evening search",
+    libTitle:"Personal library",libHint:"Titles are added automatically from details.",libAdd:"Add title",libName:"Title name",libType:"Type",libStatus:"Status",libAddBtn:"Add",libWatching:"Watching",libSeen:"Seen",libEmptyWatching:"No titles in progress.",libEmptySeen:"No titles in history.",libRemove:"Remove",libMarkWatching:"Watching",libMarkSeen:"Seen",libWatchingTitle:"Watching",libSeenTitle:"History",
+    accTitle:"Account",accHint:"Choose a name and share your code.",codeLabel:"Your code:",copyCode:"Copy code",copiedCode:"Code copied ✓",
+    dbLabel:"Shared database",dbHelp:"Paste Supabase URL and anon public key. Leave empty for local use.",dbSave:"Save",dbClear:"Remove",dbStatusOk:"Configured",dbStatusNo:"Not configured",
+    detailSeen:"Already seen",detailConfirm:"Confirm view",detailPlayed:"Played",detailConfirmGame:"Confirm",detailStartSeries:"Start series",detailPick:"Tonight pass",
+    libSectionMovie:"Movies",libSectionSeries:"TV Series",libSectionGame:"Games",libInVision:"Watching",libFinish:"Finished",libDuplicate:"Already in history",libAdded:"Added to history ✓",libSeriesAdded:"Series added to watching ✓",libMaxSeries:"You already have 2 series in progress: finish one to add another.",libShare:"Share",libShared:"Link copied ✓",libGuestTitle:"Library of {name}",lockedMsg:"Sign in to use this feature",trailer:"Trailer",playTrailer:"Watch trailer",watchTrailerYT:"Watch trailer on YouTube",gameType:"Game type",gameAll:"All games",gamePaid:"Normal games",gameFree:"Free games",gamePaidLabel:"Normal game",gameFreeLabel:"Free game",libRecover:"To recover",libRecoverEmpty:"No titles to recover.",libRecoverSave:"Saved to recover ✓",libMoveWatching:"Watching",libMoveSeen:"Seen",btnRecover:"Save for later",trendUp:"Rising",trendStable:"Stable",trendNew:"New entry",tabWrapped:"Wrapped",wrappedTitle:"Weekly Wrapped",wrappedSub:"The top 3 per category, the most consistent title and the week's surprise.",wrappedBannerTitle:"Your Weekly Wrapped is ready",wrappedBannerText:"It's been a few days: check your weekly summary.",wrappedBannerBtn:"Open Wrapped",wrappedTop3:"Top 3 {cat}",wrappedScore:"Week score",wrappedConsistency:"Consistency {n}/7",wrappedEmpty:"No weekly data.",wrappedDetail:"Detail",duelTitle:"Daily Flash Challenge",duelQuestion:"What would you choose today?",duelResult:"You chose: {title}",duelDetail:"Open detail / Trailer",duelRecover:"Save for later",duelVoted:"You already voted today",weekActive:"Active {n}/7 days this week",guestName:"Guest",shareInvalid:"Invalid or incomplete link",dbInactive:"Not active · local only",dbNote:"This section is not connected to a database yet: nothing is synced. Everything stays on this device. If you add credentials later, use the public (anon) key only.",dangerLabel:"Local data",dangerHelp:"Removes name, library, XP, preferences and challenge data from this browser.",dangerBtn:"Delete local data",dangerConfirm:"Delete all local data? This cannot be undone.",plusPreview:"Preview mode: no payment is active. Real unlocking will need a check on the server.",rankNoteTitle:"How the chart works",rankNoteText:"Trend score from 0 to 100 per market. The number is the chart position, not an external rating.",dCat:"Category",dDur:"Duration",dType:"Game type",dScore:"Score",dTrend:"Trend",dMarket:"Market",wrappedLeadTitle:"The title that ruled the week",wrappedSurpriseTitle:"The week's surprise",wrappedHold:"in the chart {n} of {days} days",wrappedJump:"from #{from} to #{to}",guestKicker:"Shared library",guestReadOnly:"Read only",guestInVision:"Watching now",guestSeen:"From the history",guestRecover:"To recover",guestEmpty:"This shared library is empty.",guestCount:"{n} titles",guestNoWatch:"No series in progress.",guestNoSeen:"No finished titles.",consentTitle:"Before you enter",consentText:"Verve is free. To use it we need your consent to the data use described in the Privacy Policy.",cookieTitle:"Cookies and local storage",cookieText:"We use only the technical storage we need (language, sign-in). No ads, no profiling, no selling of data.",cookieAccept:"Accept",cookieReject:"Reject",consentCheck:"I have read and accept Privacy and Terms",consentEnter:"Enter",privacyLink:"Privacy Policy",termsLink:"Terms of Service",authTitle:"Sign in to Verve",authHint:"The library and sharing need an account. Without an account you can only view a shared library.",authLogin:"Sign in",authSignup:"Sign up",authNameLabel:"Username",authSubmitLogin:"Sign in",authSubmitSignup:"Create account",authGoogle:"Continue with Google",authPassHint:"At least 8 characters. The password never passes through this page: Supabase handles it.",authCheckEmail:"Account created. Confirm your email, then sign in.",authNotConfigured:"Account service not configured: add URL and public key in verve-config.js.",authBadCreds:"Wrong email or password. Check with the eye icon or use 'Forgot password?'.",authEmailNotConfirmed:"Confirm your email first from the link received in your inbox.",authEmailExists:"This email is already registered. Go to Sign in or click 'Forgot password?'.",resendConfirmLabel:"Resend confirmation email",authLocked:"Too many attempts. Try again in {min} minutes.",authInvalidEmail:"Enter a valid email address.",authWeakPassword:"The password must have at least 8 characters.",authInvalidUser:"The username must have 2 to 32 characters.",authSignupFail:"Sign up failed. Try again.",authGeneric:"Sign-in error. Try again.",profileLabel:"Profile",profileUser:"Username",profileSave:"Save username",profileSaved:"Profile updated ✓",avatarLabel:"Photo",avatarHint:"JPG, PNG or WebP, 2 MB max. Optional.",shareLabel:"Shared link",copyShare:"Copy link",shareCopied:"Link copied ✓",revokeShare:"Revoke sharing",revokeConfirm:"Revoke the link? The old link stops working at once.",revoked:"New link created ✓",shareHint:"Anyone with the link sees only username and titles, read only.",sessionLabel:"Session",logout:"Log out",deleteLabel:"Delete account",deleteHint:"Deletes account, library, avatar and public link. This cannot be undone.",deleteAccountBtn:"Delete account",deleteConfirm:"Delete the account and all data? This cannot be undone.",deleteConfirm2:"Last check: really delete everything?",deleted:"Account deleted.",syncFail:"Save failed. Check your connection.",plusBadge:"🔒 Locked",plusLockedMsg:"Coming soon",plusLockedNote:"No payment is active. Plus cards stay locked until the owner turns them on.",plusCards:[["Full Top 50","All titles, beyond the Top 10."],["Evening search","Wider filters to pick tonight."],["Stats","Your numbers and weekly rhythm."],["Badges","Recognition on your profile."]]},
+  fr:{tagline:"Trouve quoi regarder ou jouer aujourd'hui, sans perdre de temps.",lvl:"Niveau Explorateur",sub:"Note les titres vus ou joués pour monter de rang",pick:"Choisir",done:"Déjà vu",doneSeen:"Déjà vu ✓",plusTitle:"✨ Plus · Mon Monde",plusOn:"Plus Actif",plusOff:"Activer Plus",plusDesc:"Débloque le Top 50 complet et une recherche du soir plus large.",badgeFree:"GRATUIT",badgePlus:"PLUS",tkHead:"🎟️ Ticket de la Soirée",tkHint:"Choisis un titre du classement pour créer ton pass.",tkReady:"PASS SOIRÉE PRÊT",trend:"Indice Tendance",empty:"Aucun titre avec ces filtres.",emptyFilter:"Élargis les filtres.",max:"Niveau maximum atteint 🏆",
+    time:"Temps libre",all:"Tous",short:"≤ 90 min",long:"90+ min",forMe:"Choix du soir",rankTitle:"Classement",share:"Partager",copy:"Copier",copied:"Ticket copié dans le presse-papiers ✓",shared:"Ticket partagé ✓",fail:"Échec du partage",code:"Code",reset:"Réinitialiser les filtres",more:"Voir plus",forMeHint:"Choisi selon ton temps disponible.",xpLeft:"Points aujourd'hui : {n}/{max} · reste {r}",xpEnd:"Limite du jour atteinte : titre enregistré, 0 XP.",catLabel:"Catégorie",catMovie:"Film",catSeries:"Série TV",catGame:"Jeux",
+    tabTop:"Top 10",tabPlus:"Plus",tabTicket:"Ticket & XP",tabLibrary:"Bibliothèque",today:"Mis à jour aujourd'hui",on:"Mis à jour le",recalc:"↻ Recalculer",recalcDone:"Classement recalculé ✓",calc:"à",settings:"Profil et paramètres",close:"Fermer",langLabel:"Langue",marketLabel:"Marché",plusBenefits:"Top 50 complet · Recherche du soir plus large",
+    libTitle:"Bibliothèque personnelle",libHint:"Les titres s'ajoutent automatiquement depuis les détails.",libAdd:"Ajouter un titre",libName:"Nom du titre",libType:"Type",libStatus:"Statut",libAddBtn:"Ajouter",libWatching:"En cours",libSeen:"Vu",libEmptyWatching:"Aucun titre en cours.",libEmptySeen:"Aucun titre dans l'historique.",libRemove:"Supprimer",libMarkWatching:"En cours",libMarkSeen:"Vu",libWatchingTitle:"En cours",libSeenTitle:"Historique",
+    accTitle:"Compte",accHint:"Choisis un nom et partage ton code.",codeLabel:"Ton code :",copyCode:"Copier le code",copiedCode:"Code copié ✓",
+    dbLabel:"Base partagée",dbHelp:"Colle l'URL et la clé publique (anon) Supabase. Laisse vide pour usage local.",dbSave:"Enregistrer",dbClear:"Supprimer",dbStatusOk:"Configuré",dbStatusNo:"Non configuré",
+    detailSeen:"Déjà vu",detailConfirm:"Confirmer la vue",detailPlayed:"Joué",detailConfirmGame:"Confirmer",detailStartSeries:"Commencer la série",detailPick:"Pass soirée",
+    libSectionMovie:"Films",libSectionSeries:"Séries TV",libSectionGame:"Jeux",libInVision:"En cours",libFinish:"Terminé",libDuplicate:"Déjà dans l'historique",libAdded:"Ajouté à l'historique ✓",libSeriesAdded:"Série ajoutée en cours ✓",libMaxSeries:"Tu as déjà 2 séries en cours : termine-en une pour en ajouter une autre.",libShare:"Partager",libShared:"Lien copié ✓",libGuestTitle:"Bibliothèque de {name}",lockedMsg:"Connecte-toi pour utiliser cette fonction",trailer:"Bande-annonce",playTrailer:"Voir la bande-annonce",watchTrailerYT:"Voir la bande-annonce sur YouTube",gameType:"Type de jeu",gameAll:"Tous les jeux",gamePaid:"Jeux classiques",gameFree:"Jeux gratuits",gamePaidLabel:"Jeu classique",gameFreeLabel:"Jeu gratuit",libRecover:"À récupérer",libRecoverEmpty:"Aucun titre à récupérer.",libRecoverSave:"Enregistré ✓",libMoveWatching:"En cours",libMoveSeen:"Vu",btnRecover:"À récupérer",trendUp:"En hausse",trendStable:"Stable",trendNew:"Nouvelle entrée",tabWrapped:"Wrapped",wrappedTitle:"Bilan hebdomadaire",wrappedSub:"Les 3 meilleurs par catégorie, le titre le plus régulier et la surprise de la semaine.",wrappedBannerTitle:"Ton Wrapped hebdomadaire est prêt",wrappedBannerText:"Quelques jours se sont écoulés : consulte ton résumé hebdomadaire.",wrappedBannerBtn:"Ouvrir le Wrapped",wrappedTop3:"Top 3 {cat}",wrappedScore:"Score de la semaine",wrappedConsistency:"Régularité {n}/7",wrappedEmpty:"Aucune donnée hebdomadaire.",wrappedDetail:"Détail",duelTitle:"Défi Éclair du Jour",duelQuestion:"Que choisirais-tu aujourd'hui ?",duelResult:"Tu as choisi : {title}",duelDetail:"Ouvrir le détail / Bande-annonce",duelRecover:"À récupérer",duelVoted:"Tu as déjà voté aujourd'hui",weekActive:"Actif {n}/7 jours cette semaine",guestName:"Invité",shareInvalid:"Lien invalide ou incomplet",dbInactive:"Inactif · local uniquement",dbNote:"Cette section n'est pas encore reliée à une base de données : rien n'est synchronisé. Tout reste sur cet appareil. Si tu ajoutes des identifiants plus tard, utilise uniquement la clé publique (anon).",dangerLabel:"Données locales",dangerHelp:"Supprime de ce navigateur le nom, la bibliothèque, les XP, les préférences et les données du défi.",dangerBtn:"Supprimer les données locales",dangerConfirm:"Supprimer toutes les données locales ? Action irréversible.",plusPreview:"Mode aperçu : aucun paiement actif. Le déblocage réel demandera une vérification côté serveur.",rankNoteTitle:"Comment fonctionne le classement",rankNoteText:"Score de tendance de 0 à 100 par marché. Le numéro est la position dans le classement, pas une note externe.",dCat:"Catégorie",dDur:"Durée",dType:"Type de jeu",dScore:"Score",dTrend:"Tendance",dMarket:"Marché",wrappedLeadTitle:"Le titre qui a dominé la semaine",wrappedSurpriseTitle:"La surprise de la semaine",wrappedHold:"dans le classement {n} jours sur {days}",wrappedJump:"de #{from} à #{to}",guestKicker:"Bibliothèque partagée",guestReadOnly:"Lecture seule",guestInVision:"En cours",guestSeen:"Conseillés par l'historique",guestRecover:"À récupérer",guestEmpty:"Cette bibliothèque partagée est vide.",guestCount:"{n} titres",guestNoWatch:"Aucune série en cours.",guestNoSeen:"Aucun titre terminé.",consentTitle:"Avant d'entrer",consentText:"Verve est gratuite. Pour l'utiliser, il faut accepter le traitement des données décrit dans la Politique de confidentialité.",cookieTitle:"Cookies et stockage local",cookieText:"Nous utilisons seulement le stockage technique nécessaire (langue, connexion). Pas de publicité, pas de profilage, aucune vente de données.",cookieAccept:"Accepter",cookieReject:"Refuser",consentCheck:"J'ai lu et j'accepte la Confidentialité et les Conditions",consentEnter:"Entrer",privacyLink:"Politique de confidentialité",termsLink:"Conditions d'utilisation",authTitle:"Connexion à Verve",authHint:"La bibliothèque et le partage demandent un compte. Sans compte, tu peux seulement voir une bibliothèque partagée.",authLogin:"Connexion",authSignup:"S'inscrire",authNameLabel:"Nom d'utilisateur",authSubmitLogin:"Se connecter",authSubmitSignup:"Créer un compte",authGoogle:"Continuer avec Google",authPassHint:"8 caractères minimum. Le mot de passe ne passe jamais par cette page : Supabase le gère.",authCheckEmail:"Compte créé. Confirme ton email, puis connecte-toi.",authNotConfigured:"Service de compte non configuré : ajoute l'URL et la clé publique dans verve-config.js.",authBadCreds:"Email ou mot de passe incorrect. Vérifie avec l\'icône œil ou utilise 'Mot de passe oublié ?'.",authEmailNotConfirmed:"Confirme d\'abord ton email via le lien reçu dans ta boîte mail.",authEmailExists:"Cet email est déjà enregistré. Passe à Connexion ou clique sur 'Mot de passe oublié ?'.",resendConfirmLabel:"Renvoyer l\'email de confirmation",authLocked:"Trop de tentatives. Réessaie dans {min} minutes.",authInvalidEmail:"Saisis une adresse email valide.",authWeakPassword:"Le mot de passe doit avoir au moins 8 caractères.",authInvalidUser:"Le nom d'utilisateur doit avoir de 2 à 32 caractères.",authSignupFail:"Inscription échouée. Réessaie.",authGeneric:"Erreur de connexion. Réessaie.",profileLabel:"Profil",profileUser:"Nom d'utilisateur",profileSave:"Enregistrer",profileSaved:"Profil mis à jour ✓",avatarLabel:"Photo",avatarHint:"JPG, PNG ou WebP, 2 Mo max. Optionnel.",shareLabel:"Lien partagé",copyShare:"Copier le lien",shareCopied:"Lien copié ✓",revokeShare:"Révoquer le partage",revokeConfirm:"Révoquer le lien ? L'ancien lien ne marchera plus.",revoked:"Nouveau lien créé ✓",shareHint:"Qui ouvre le lien voit seulement le nom d'utilisateur et les titres, en lecture seule.",sessionLabel:"Session",logout:"Déconnexion",deleteLabel:"Supprimer le compte",deleteHint:"Supprime compte, bibliothèque, avatar et lien public. Action irréversible.",deleteAccountBtn:"Supprimer le compte",deleteConfirm:"Supprimer le compte et toutes les données ? Action irréversible.",deleteConfirm2:"Dernière confirmation : tout supprimer ?",deleted:"Compte supprimé.",syncFail:"Échec de l'enregistrement. Vérifie la connexion.",plusBadge:"🔒 Bloqué",plusLockedMsg:"Disponible prochainement",plusLockedNote:"Aucun paiement actif. Les cartes Plus restent bloquées jusqu'à activation par le titulaire.",plusCards:[["Top 50 complet","Tous les titres, au-delà du Top 10."],["Recherche du soir","Des filtres plus larges pour choisir ce soir."],["Statistiques","Tes chiffres et ton rythme hebdomadaire."],["Badges","Des distinctions sur ton profil."]]}
+};
+
+const FALLBACK_ITEMS=[
+  {id:1,c:"IT",cat:"movie",rank:1,title:"Dune: Parte Due",plat:"Netflix",time:"166m",score:"98"},
+  {id:2,c:"IT",cat:"movie",rank:2,title:"Inside Out 2",plat:"Disney+",time:"96m",score:"95"},
+  {id:3,c:"FR",cat:"movie",rank:1,title:"Le Comte de Monte-Cristo",plat:"Netflix",time:"178m",score:"97"},
+  {id:4,c:"GL",cat:"movie",rank:1,title:"Deadpool & Wolverine",plat:"Disney+",time:"128m",score:"99"},
+  {id:5,c:"IT",cat:"series",rank:1,title:"La Legge di Lidia Poët",plat:"Netflix",time:"50m/ep",score:"94"},
+  {id:6,c:"FR",cat:"series",rank:1,title:"Lupin",plat:"Netflix",time:"48m/ep",score:"96"},
+  {id:7,c:"GL",cat:"series",rank:1,title:"The Bear",plat:"Disney+",time:"35m/ep",score:"98"},
+  {id:8,c:"IT",cat:"game",rank:1,title:"EA Sports FC 26",plat:"PS5",time:"",score:"97",gameType:"paid"},
+  {id:9,c:"IT",cat:"game",rank:2,title:"Mario Kart 8 Deluxe",plat:"Switch",time:"",score:"93",gameType:"paid"},
+  {id:35,c:"IT",cat:"game",rank:3,title:"Fortnite",plat:"PS5",time:"",score:"92",gameType:"free"},
+  {id:36,c:"IT",cat:"game",rank:4,title:"Genshin Impact",plat:"PC",time:"",score:"91",gameType:"free"},
+  {id:10,c:"FR",cat:"game",rank:1,title:"Clair Obscur: Expedition 33",plat:"PC",time:"",score:"96",gameType:"paid"},
+  {id:37,c:"FR",cat:"game",title:"Valorant",plat:"PC",time:"",score:"90",gameType:"free"},
+  {id:38,c:"FR",cat:"game",title:"Warframe",plat:"PS5",time:"",score:"89",gameType:"free"},
+  {id:11,c:"GL",cat:"game",rank:1,title:"GTA Online",plat:"PS5",time:"",score:"99",gameType:"paid"},
+  {id:39,c:"GL",cat:"game",title:"Apex Legends",plat:"PS5",time:"",score:"93",gameType:"free"},
+  {id:12,c:"IT",cat:"movie",title:"Pranzo di ferragosto",plat:"Netflix",time:"75m",score:"88"},
+  {id:13,c:"IT",cat:"movie",title:"Il Re Leone (1994)",plat:"Disney+",time:"88m",score:"92"},
+  {id:14,c:"FR",cat:"movie",title:"Le Dîner de cons",plat:"Netflix",time:"80m",score:"90"},
+  {id:15,c:"FR",cat:"movie",title:"Les Triplettes de Belleville",plat:"Netflix",time:"80m",score:"86"},
+  {id:16,c:"ES",cat:"movie",title:"La sociedad de la nieve",plat:"Netflix",time:"144m",score:"97"},
+  {id:17,c:"ES",cat:"movie",title:"El hoyo",plat:"Netflix",time:"94m",score:"91"},
+  {id:18,c:"ES",cat:"movie",title:"[REC]",plat:"Netflix",time:"78m",score:"89"},
+  {id:19,c:"EN",cat:"movie",title:"Shaun the Sheep Movie",plat:"Netflix",time:"85m",score:"88"},
+  {id:20,c:"EN",cat:"movie",title:"Wallace & Gromit: Vengeance Most Fowl",plat:"Netflix",time:"79m",score:"93"},
+  {id:21,c:"EN",cat:"movie",title:"Oppenheimer",plat:"Netflix",time:"180m",score:"96"},
+  {id:22,c:"GL",cat:"movie",title:"Toy Story",plat:"Disney+",time:"81m",score:"94"},
+  {id:23,c:"GL",cat:"movie",title:"My Neighbor Totoro",plat:"Netflix",time:"86m",score:"92"},
+  {id:24,c:"ES",cat:"series",title:"La casa de papel",plat:"Netflix",time:"50m/ep",score:"96"},
+  {id:25,c:"ES",cat:"series",title:"Élite",plat:"Netflix",time:"50m/ep",score:"88"},
+  {id:26,c:"EN",cat:"series",title:"Heartstopper",plat:"Netflix",time:"30m/ep",score:"93"},
+  {id:27,c:"EN",cat:"series",title:"The Crown",plat:"Netflix",time:"58m/ep",score:"92"},
+  {id:28,c:"IT",cat:"series",title:"Strappare lungo i bordi",plat:"Netflix",time:"20m/ep",score:"92"},
+  {id:29,c:"ES",cat:"game",title:"Blasphemous 2",plat:"Switch",time:"",score:"90",gameType:"paid"},
+  {id:30,c:"ES",cat:"game",title:"Gris",plat:"Switch",time:"",score:"89",gameType:"paid"},
+  {id:31,c:"ES",cat:"game",title:"Rocket League",plat:"PC",time:"",score:"88",gameType:"free"},
+  {id:32,c:"EN",cat:"game",title:"Astro Bot",plat:"PS5",time:"",score:"97",gameType:"paid"},
+  {id:40,c:"EN",cat:"game",title:"Destiny 2",plat:"PS5",time:"",score:"91",gameType:"free"},
+  {id:33,c:"EN",cat:"game",title:"Hades",plat:"PC",time:"",score:"95",gameType:"paid"},
+  {id:34,c:"GL",cat:"game",title:"Tetris Effect",plat:"PS5",time:"",score:"90",gameType:"paid"}
+].map(x=>({...x,id:String(x.id)}));
+
+const STORE_KEY="trendpulse:v1",MAX_XP=5,TOP_SIZE=50,PAGE_SIZE=12,HOME_PREVIEW=5;
+const TABS=["top","wrapped","ticket","library","map","plus"];
+const COUNTRIES=["IT","FR","ES","EN","GL"],CATS=["movie","series","game"];
+const COUNTRY_NAMES={IT:"🇮🇹 Italia",FR:"🇫🇷 France",ES:"🇪🇸 España",EN:"🇬🇧 UK/EN",GL:"🌍 Global"};
+const XP_DAILY=3;
+const visibleLimit=()=>plus?TOP_SIZE:10;
+const FEED_URLS=["./data/catalog.json","./trends-daily.json"],FEED_TIMEOUT=5000;
+let source=FALLBACK_ITEMS;
+let feedDate=0;
+let tab="top",lastRun=0,charts={};
+let searchQuery="",searchMode="home",searchOrigin=null,searchGeoStatus="idle",searchRegionCode="LOM",searchRegionsBuilt=false,searchCinemasLoaded=false,searchCinemasLoading=false,searchCinemasError=false,searchGeoReq=0;
+const SEARCH_RADIUS_DEFAULT_KM=40,SEARCH_RADIUS_MAX_KM=80;
+let lang="it",country="IT",cat="movie",timeFilter="all",gameFilter="all",plus=false;
+let selected=null;
+let xpTotal=0,xpDay="",xpToday=0;
+let suggestedToday=[];
+let suggestedDay="",suggestedFeed=0;
+let completedItems=new Set();
+let library=[];
+let userName="";
+let shownCount=HOME_PREVIEW;
+let guestMode=false;
+let guestData=null;
+let libSection="movie";
+let weeklySnapshots=null;
+let wrappedBannerReady=false,duelModalShown=false;
+let detailItem=null;
+const $=id=>document.getElementById(id);
+const findItem=id=>source.find(i=>i.id===id);
+const esc=v=>String(v).replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function safeHttpsUrl(v){
+  if(typeof v!=="string")return "";
+  const raw=v.trim();
+  if(!raw||raw.length>2048)return "";
+  try{
+    const u=new URL(raw,location.href);
+    if(u.protocol!=="https:")return "";
+    if(u.username||u.password)return "";
+    return u.href;
+  }catch(e){return "";}
+}
+function isDirectMedia(u){
+  try{return /\.(mp4|webm|m4v)$/i.test(new URL(u).pathname);}catch(e){return false;}
+}
+function safeTrailerUrl(v){
+  const href=safeHttpsUrl(v);
+  if(!href)return "";
+  if(isDirectMedia(href))return href;
+  try{
+    const host=new URL(href).hostname.toLowerCase();
+    const ok=host==="youtube.com"||host==="youtu.be"||host.endsWith(".youtube.com")||host.endsWith(".youtube-nocookie.com");
+    return ok?href:"";
+  }catch(e){return "";}
+}
+let toastTimer=null;
+const toast=m=>{
+  const t=$("toast");t.textContent=m;t.classList.add("show");
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),1800);
+};
+
+function isGuest(){return guestMode;}
+
+// I vecchi link ?share= (dati nel link) non sono piu' accettati.
+let shareInvalid=new URLSearchParams(location.search).has("share");
+
+let saveTimer=null,lastSavedSig="";
+function stateSig(){
+  // Solo preferenze non personali. Libreria, XP e sfide vivono su Supabase.
+  return JSON.stringify({lang,country,cat,timeFilter,gameFilter,tab});
+}
+function doSave(){
+  const sig=stateSig();
+  if(sig===lastSavedSig)return;
+  try{localStorage.setItem(STORE_KEY,sig);lastSavedSig=sig;}catch(e){}
+}
+function save(){
+  if(saveTimer)clearTimeout(saveTimer);
+  saveTimer=setTimeout(()=>{saveTimer=null;doSave();},250);
+}
+function saveNow(){if(saveTimer){clearTimeout(saveTimer);saveTimer=null;}doSave();}
+window.addEventListener("beforeunload",saveNow);
+function load(){
+  // Solo preferenze di interfaccia. Nessun dato personale in localStorage.
+  let s;
+  try{s=JSON.parse(localStorage.getItem(STORE_KEY));}catch(e){return;}
+  if(!s||typeof s!=="object")return;
+  if(Object.keys(I18N).includes(s.lang))lang=s.lang;
+  if(COUNTRIES.includes(s.country))country=s.country;
+  if(s.cat==="freegame"){cat="game";gameFilter="free";}
+  else if(CATS.includes(s.cat))cat=s.cat;
+  if(["all","short","long"].includes(s.timeFilter))timeFilter=s.timeFilter;
+  if(["all","paid","free"].includes(s.gameFilter))gameFilter=s.gameFilter;
+  if(TABS.includes(s.tab)&&s.tab!=="plus")tab=s.tab;
+  lastSavedSig=stateSig();
+}
+
+const isText=v=>typeof v==="string"&&v.trim()!=="";
+const isFreeGame=x=>!!x&&(x.gameType==="free"||x.isFree===true||x.free===true);
+function gameTypeOf(x){
+  if(isFreeGame(x))return "free";
+  if(x&&x.gameType==="paid")return "paid";
+  return x&&x.cat==="game"?"paid":(x&&x.gameType)||"";
+}
+function gameLabel(x){const t=I18N[lang];return isFreeGame(x)?t.gameFreeLabel:t.gamePaidLabel;}
+function metaLine(x){
+  if(!x)return "";
+  if(x.cat==="game")return [catName(x.cat),COUNTRY_NAMES[x.c],gameLabel(x)].filter(Boolean).join(" · ");
+  return [catName(x.cat),COUNTRY_NAMES[x.c],x.time?fmtTime(x.time):""].filter(Boolean).join(" · ");
+}
+function cleanItems(list){
+  if(!Array.isArray(list))return [];
+  const ids=new Set();
+  const out=[];
+  for(const x of list){
+    const ok=x&&(isText(x.id)||Number.isFinite(x.id))
+      &&COUNTRIES.includes(x.c)&&CATS.includes(x.cat)
+      &&isText(x.title)
+      &&(isText(x.score)||typeof x.score==="number")&&Number.isFinite(Number(x.score));
+    if(ok&&!ids.has(String(x.id))){
+      ids.add(String(x.id));
+      const gt=x.cat==="game"?(isFreeGame(x)?"free":"paid"):x.gameType||"";
+      out.push({id:String(x.id),c:x.c,cat:x.cat,title:x.title,plat:isText(x.plat)?x.plat:"",time:x.cat==="game"?"":(x.time||""),score:Number(x.score),free:gt==="free",isFree:gt==="free",gameType:gt,trailerUrl:isText(x.trailerUrl)?x.trailerUrl:null,releaseDate:isText(x.releaseDate)?x.releaseDate:"",status:isText(x.status)?x.status:"",source:isText(x.source)?x.source:"",overview:isText(x.overview)?x.overview:"",poster:isText(x.poster)?x.poster:""});
+    }
+  }
+  return out;
+}
+async function loadFeed(){
+  if(!location.protocol.startsWith("http"))return;
+  let data=null;
+  for(const url of FEED_URLS){
+    const ctrl=new AbortController();
+    const timer=setTimeout(()=>ctrl.abort(),FEED_TIMEOUT);
+    try{
+      const res=await fetch(url,{cache:"no-store",signal:ctrl.signal});
+      if(!res.ok)continue;
+      const d=await res.json();
+      if(Array.isArray(d?.items)&&d.items.length){data=d;break;}
+    }catch(e){}
+    finally{clearTimeout(timer);}
+  }
+  if(!data)return;
+  try{
+    const items=cleanItems(data.items);
+    const freeItems=cleanItems(data.freeGames).map(x=>({...x,cat:"game",free:true,isFree:true,gameType:"free",time:""}));
+    const merged=[...items];
+    const ids=new Set(merged.map(x=>x.id));
+    for(const x of freeItems){
+      if(!ids.has(x.id)){merged.push(x);ids.add(x.id);}
+      else{const i=merged.findIndex(m=>m.id===x.id);if(i>=0){merged[i].free=true;merged[i].isFree=true;merged[i].gameType="free";if(merged[i].cat==="game")merged[i].time="";}}
+    }
+    if(!merged.length)return;
+    if(!merged.some(x=>x.cat==="game"&&isFreeGame(x))){
+      const fbFree=FALLBACK_ITEMS.filter(x=>x.cat==="game"&&isFreeGame(x));
+      const ids=new Set(merged.map(x=>x.id));
+      for(const x of fbFree){if(!ids.has(x.id)){merged.push({...x});ids.add(x.id);}}
+    }
+    source=merged;
+    feedDate=Date.parse(data.updatedAt)||0;
+    runDailyEngine();clearWeeklyCache();update();
+  }catch(e){}
+}
+
+async function loadWeekly(){
+  if(!location.protocol.startsWith("http"))return;
+  for(const url of ["./trends-history.json","./trends-weekly.json"]){
+    const ctrl=new AbortController();
+    const timer=setTimeout(()=>ctrl.abort(),FEED_TIMEOUT);
+    try{
+      const res=await fetch(url,{cache:"no-store",signal:ctrl.signal});
+      if(!res.ok)continue;
+      const data=await res.json();
+      const snaps=data?.days||data?.snapshots||data?.history||data?.weeks;
+      if(Array.isArray(snaps)&&snaps.length){weeklySnapshots=snaps;clearWeeklyCache();return;}
+      if(Array.isArray(data?.items)){weeklySnapshots=[{items:data.items}];clearWeeklyCache();return;}
+    }catch(e){}
+    finally{clearTimeout(timer);}
+  }
+}
+function isShort(x){
+  const m=x.time.match(/(\d+)m/);
+  return m?Number(m[1])<=90:x.time==="Session";
+}
+function fmtTime(v){return String(v).replace(/(\d+)m(\/ep)?/g,(_,n,s)=>`${n} min${s||""}`);}
+let poolCacheKey=null,poolCacheVal=null;
+function getPool(){
+  const key=`${country}|${cat}|${timeFilter}|${gameFilter}|${plus}`;
+  if(poolCacheKey===key&&poolCacheVal)return poolCacheVal;
+  let val=charts[`${country}|${cat}`]||[];
+  if(cat==="game"){
+    if(gameFilter==="free")val=val.filter(isFreeGame);
+    else if(gameFilter==="paid")val=val.filter(x=>!isFreeGame(x));
+  }else{
+    val=val.filter(x=>(timeFilter==="all"||isShort(x)===(timeFilter==="short")));
+  }
+  poolCacheKey=key;poolCacheVal=val;
+  return val;
+}
+function getRows(){return getPool().slice(0,visibleLimit());}
+function todayKey(){
+  const d=new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+}
+function refreshSuggested(){
+  const day=todayKey();
+  if(day!==suggestedDay||(feedDate&&feedDate!==suggestedFeed))suggestedToday=[];
+  suggestedDay=day;
+  if(feedDate)suggestedFeed=feedDate;
+}
+function rollXp(){
+  const day=todayKey();
+  if(xpDay!==day){xpDay=day;xpToday=0;}
+}
+function resetFilters(){
+  timeFilter="all";gameFilter="all";
+  if(!getRows().length){
+    const key=Object.keys(charts).find(k=>charts[k].length);
+    if(key)[country,cat]=key.split("|");
+  }
+  shownCount=HOME_PREVIEW;
+  syncControls();update();
+}
+
+function runDailyEngine(){
+  const groups={};
+  source.forEach(x=>(groups[`${x.c}|${x.cat}`]??=[]).push(x));
+  charts={};
+  Object.entries(groups).forEach(([key,list])=>{
+    charts[key]=[...list]
+      .sort((a,b)=>Number(b.score)-Number(a.score)||a.title.localeCompare(b.title))
+      .slice(0,TOP_SIZE)
+      .map((x,i)=>({...x,rank:i+1}));
+  });
+  lastRun=Date.now();
+  poolCacheKey=null;poolCacheVal=null;
+  clearWeeklyCache();
+}
+const isToday=ms=>new Date(ms).toDateString()===new Date().toDateString();
+function updatedLabel(){
+  const t=I18N[lang];
+  const day=ms=>isToday(ms)?t.today:`${t.on} ${new Date(ms).toLocaleDateString(lang)}`;
+  const hour=new Date(lastRun).toLocaleTimeString(lang,{hour:"2-digit",minute:"2-digit"});
+  return feedDate?`${day(feedDate)} · ${t.calc} ${hour}`:`${day(lastRun)} · ${hour}`;
+}
+
+function dbSave(entry){
+  if(!(window.VerveAuth&&VerveAuth.configured)||!entry)return;
+  VerveAuth.saveItem({id:String(entry.id),title:entry.title,cat:entry.cat,status:entry.status,date:entry.date||Date.now()}).catch(()=>toast(I18N[lang].syncFail));
+}
+function dbDelete(id){
+  if(!(window.VerveAuth&&VerveAuth.configured))return;
+  VerveAuth.deleteItem(String(id)).catch(()=>toast(I18N[lang].syncFail));
+}
+function dbXp(){
+  if(!(window.VerveAuth&&VerveAuth.configured))return;
+  VerveAuth.saveXp({total:xpTotal,day:xpDay,today:xpToday}).catch(()=>{});
+}
+function upsertLibrary(id,title,cat,status){
+  const idx=library.findIndex(x=>x.id===id);
+  const entry={id,title,cat:CATS.includes(cat)?cat:"movie",status,date:Date.now()};
+  if(idx>=0)library[idx]={...library[idx],status,date:Date.now()};
+  else library.unshift(entry);
+}
+
+function addToHistory(item){
+  if(!item||isGuest())return;
+  const exists=library.find(x=>x.id===item.id);
+  if(exists){toast(I18N[lang].libDuplicate);return;}
+  const entry={id:item.id,title:item.title,cat:item.cat,status:"seen",date:Date.now()};
+  library.unshift(entry);dbSave(entry);
+  update();trackWeekDay();toast(I18N[lang].libAdded);
+}
+function startSeries(item){
+  if(!item||isGuest())return;
+  if(library.find(x=>x.id===item.id)){toast(I18N[lang].libDuplicate);return;}
+  const watchingCount=library.filter(x=>x.cat==="series"&&x.status==="watching").length;
+  if(watchingCount>=2){toast(I18N[lang].libMaxSeries);return;}
+  const entry={id:item.id,title:item.title,cat:"series",status:"watching",date:Date.now()};
+  library.unshift(entry);dbSave(entry);
+  update();trackWeekDay();toast(I18N[lang].libSeriesAdded);
+}
+function addToRecover(item){
+  if(!item||isGuest())return;
+  const idx=library.findIndex(x=>x.id===item.id);
+  if(idx>=0)library[idx]={...library[idx],status:"torecover",date:Date.now()};
+  else library.unshift({id:item.id,title:item.title,cat:CATS.includes(item.cat)?item.cat:"movie",status:"torecover",date:Date.now()});
+  dbSave(library.find(x=>x.id===item.id));
+  update();trackWeekDay();toast(I18N[lang].libRecoverSave);
+}
+function moveRecoverToWatching(id){
+  if(isGuest())return;
+  const x=library.find(i=>i.id===id&&i.status==="torecover");
+  if(!x)return;
+  const wc=library.filter(i=>i.cat==="series"&&i.status==="watching").length;
+  if(wc>=2){toast(I18N[lang].libMaxSeries);return;}
+  x.status="watching";x.date=Date.now();dbSave(x);update();
+}
+function moveRecoverToSeen(id){
+  if(isGuest())return;
+  const x=library.find(i=>i.id===id&&i.status==="torecover");
+  if(!x)return;
+  x.status="seen";x.date=Date.now();dbSave(x);update();
+}
+function trendOf(x){
+  const key=String(x.id)+"|"+todayKey();
+  let h=0;for(let i=0;i<key.length;i++)h=(h*31+key.charCodeAt(i))|0;
+  const r=Math.abs(h)%3;
+  return r===0?"up":r===1?"stable":"new";
+}
+function trendLabel(x){const t=I18N[lang];const k=trendOf(x);return k==="up"?t.trendUp:k==="new"?t.trendNew:t.trendStable;}
+function trendCls(x){const k=trendOf(x);return k==="up"?"up":k==="new"?"new":"stable";}
+function hashStr(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h);}
+let weeklyCache=new Map();
+function clearWeeklyCache(){weeklyCache=new Map();}
+// Ranks per day for one market and category. Uses trends-history.json when present,
+// otherwise a deterministic 7-day estimate from the current chart.
+function weeklySeries(countryName,cat){
+  const key=`${countryName}|${cat}`;
+  if(weeklyCache.has(key))return weeklyCache.get(key);
+  const snaps=Array.isArray(weeklySnapshots)&&weeklySnapshots.length?weeklySnapshots:null;
+  const days=snaps?snaps.length:7;
+  const map=new Map();
+  if(snaps){
+    snaps.forEach((snap,di)=>{
+      const items=cleanItems(snap.items||snap.data||[]).filter(x=>x.c===countryName&&x.cat===cat);
+      const sorted=[...items].sort((a,b)=>Number(b.score)-Number(a.score)||a.title.localeCompare(b.title));
+      sorted.forEach((x,i)=>{
+        let e=map.get(x.id);
+        if(!e){e={item:x,ranks:Array(days).fill(null)};map.set(x.id,e);}
+        e.ranks[di]=i+1;e.item=x;
+      });
+    });
+  }else{
+    const base=charts[`${countryName}|${cat}`]||[];
+    base.forEach(x=>map.set(x.id,{item:x,ranks:Array(days).fill(null)}));
+    for(let d=0;d<days;d++){
+      const arr=base.map(x=>({x,dayScore:x.score+((hashStr(x.id+"|"+d)%7)-3)}))
+        .sort((a,b)=>b.dayScore-a.dayScore||a.x.title.localeCompare(b.x.title));
+      arr.forEach((e,i)=>{
+        const en=map.get(e.x.id);
+        if(en)en.ranks[d]=i+1;
+      });
+    }
+  }
+  const val={days,items:[...map.values()]};
+  weeklyCache.set(key,val);
+  return val;
+}
+function weeklyScore(e,days){
+  const present=e.ranks.filter(r=>r!=null);
+  const missing=days-present.length;
+  const sum=present.reduce((a,b)=>a+b,0)+missing*(TOP_SIZE+1);
+  return {...e.item,ranks:e.ranks,consistency:present.length,totalDays:days,weeklyScore:Math.round((TOP_SIZE+1-sum/days)+present.length*2)};
+}
+function weeklyRanked(cat){
+  const {days,items}=weeklySeries(country,cat);
+  return items.map(e=>weeklyScore(e,days)).sort((a,b)=>b.weeklyScore-a.weeklyScore||a.title.localeCompare(b.title));
+}
+function weeklyTop3(cat){
+  return weeklyRanked(cat).slice(0,3).map((x,i)=>({...x,rank:i+1}));
+}
+// Two editorial highlights: best hold in the top positions and biggest upward jump.
+function weeklyHighlights(){
+  let dom=null;
+  const jumps=[];
+  for(const c of ["movie","series","game"]){
+    const {days,items}=weeklySeries(country,c);
+    for(const e of items){
+      const s=weeklyScore(e,days);
+      if(!dom||s.weeklyScore>dom.weeklyScore||(s.weeklyScore===dom.weeklyScore&&s.consistency>dom.consistency))dom=s;
+      const seen=s.ranks.map((r,i)=>({r,i})).filter(p=>p.r!=null);
+      if(seen.length<2)continue;
+      const last=seen[seen.length-1],prev=seen[seen.length-2];
+      if(last.i<=prev.i)continue;
+      const jump=prev.r-last.r;
+      if(jump>0)jumps.push({...s,jump,from:prev.r,to:last.r});
+    }
+  }
+  if(dom&&dom.totalDays>=3&&dom.consistency<2)dom=null;
+  jumps.sort((a,b)=>b.jump-a.jump);
+  const sur=jumps.find(x=>!dom||x.id!==dom.id)||jumps[0]||null;
+  return {dom,sur};
+}
+function markSeenXp(item){
+  if(!item||isGuest())return;
+  if(completedItems.has(item.id))return;
+  rollXp();
+  completedItems.add(item.id);
+  upsertLibrary(item.id,item.title,item.cat,"seen");
+  trackWeekDay();
+  const gained=xpToday<XP_DAILY&&xpTotal<MAX_XP;
+  if(gained){xpToday++;xpTotal=Math.min(MAX_XP,xpTotal+1);}
+  dbSave(library.find(x=>x.id===item.id));dbXp();
+  update();
+  toast(gained?`+1 XP · ${item.title}`:I18N[lang].xpEnd);
+}
+
+function createTicket(item){
+  selected={id:item.id,title:item.title,time:item.cat==="game"?"":(item.time||""),
+    cat:item.cat,c:item.c,date:Date.now(),free:isFreeGame(item),isFree:isFreeGame(item),gameType:gameTypeOf(item)};
+  renderTicket();setTab("ticket");
+}
+const catName=c=>{const t=I18N[lang];return {movie:t.catMovie,series:t.catSeries,game:t.catGame}[c]||"";};
+const typeIcon=c=>({movie:"🎬",series:"📺",game:"🎮"}[c]||"•");
+const passDate=ms=>ms?new Date(ms).toLocaleDateString(lang,{day:"2-digit",month:"short",year:"numeric"}):"";
+function ticketText(){
+  const t=I18N[lang],x=selected;
+  const meta=metaLine(x);
+  return `🎟️ Verve · ${t.tkReady}\n${x.title}\n${meta}\n${passDate(x.date)}`;
+}
+async function copyText(text){
+  try{await navigator.clipboard.writeText(text);return true;}catch(e){}
+  const a=document.createElement("textarea");
+  a.value=text;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0";
+  document.body.appendChild(a);a.select();
+  let ok=false;
+  try{ok=document.execCommand("copy");}catch(e){}
+  a.remove();
+  return ok;
+}
+async function shareTicket(){
+  if(!selected)return;
+  const t=I18N[lang],text=ticketText();
+  if(navigator.share){
+    try{await navigator.share({title:"Verve",text});toast(t.shared);return;}
+    catch(e){if(e.name==="AbortError"){/* fall through to copy */}}
+  }
+  toast(await copyText(text)?t.copied:t.fail);
+}
+function renderTicket(){
+  const t=I18N[lang],box=$("ticketBox");
+  if(!selected){box.classList.remove("show");box.innerHTML="";return;}
+  const x=selected;
+  const meta=esc(metaLine(x));
+  const when=passDate(x.date);
+  box.innerHTML=`<div class="row"><strong>${t.tkReady}</strong><span class="mut">${when}</span></div>
+  <p class="ticket-title">${esc(x.title)}</p>
+  <p class="mut" style="margin-top:4px">${meta}</p>
+  <div class="item-actions" style="margin-top:8px">
+    <button type="button" class="btn" data-copy>${t.copy}</button>
+    <button type="button" class="btn pri" data-share>${t.share}</button>
+  </div>`;
+  box.classList.add("show");
+}
+
+function showTab(){
+  ["top","search","map","library","wrapped","ticket","plus"].forEach(name=>{
+    const p=$("panel-"+name);if(p)p.hidden=name!==tab;
+  });
+  document.querySelectorAll(".bnav-item[data-tab]").forEach(b=>{
+    const on=b.dataset.tab===tab;
+    b.setAttribute("aria-selected",String(on));
+    if(isGuest()&&b.dataset.tab!=="library"&&b.dataset.tab!=="map"&&b.dataset.tab!=="search"){b.classList.add("locked");}else{b.classList.remove("locked");}
+  });
+}
+function setTab(name){
+  if(isGuest()&&name!=="library"&&name!=="map")return;
+  tab=name;showTab();shownCount=HOME_PREVIEW;renderLibrary();save();window.scrollTo({top:0,behavior:"auto"});
+  if(name==="map"&&window.VerveMap){if(VerveMap.open)VerveMap.open();else if(VerveMap.init)VerveMap.init();}
+  if(name==="search"){if(searchMode==="cinema"){buildSearchRegions();ensureSearchCinemas();ensureSearchLocation();}renderSearchResults();}
+}
+
+function setGroup(bar,active){
+  bar.querySelectorAll(".chip").forEach(c=>{
+    const on=c===active;c.classList.toggle("on",on);c.setAttribute("aria-pressed",String(on));
+  });
+}
+function syncControls(){
+  [["langBar","lang",lang],["countryBar","c",country],["catBar","cat",cat],["timeBar","time",timeFilter],["gameBar","gametype",gameFilter]]
+    .forEach(([id,key,val])=>setGroup($(id),$(id).querySelector(`[data-${key}="${val}"]`)));
+  const t=I18N[lang];
+  $("settingsTitle").textContent=t.settings;
+  const settingsBtn=$("settingsBtn");
+  if(settingsBtn){settingsBtn.setAttribute("aria-label",t.settings);settingsBtn.classList.remove("locked");}
+  const closeSettingsBtn=$("closeSettings");if(closeSettingsBtn)closeSettingsBtn.setAttribute("aria-label",t.close);
+  const closeDuelBtn=$("closeDuel");if(closeDuelBtn)closeDuelBtn.setAttribute("aria-label",t.close);
+  const duelTitle=$("duelModalTitle");if(duelTitle)duelTitle.textContent="⚡ "+t.duelTitle;
+  $("langLabel").textContent=t.langLabel;
+  $("marketLabel").textContent=t.marketLabel;
+  const rankTitle=$("rankTitle");if(rankTitle)rankTitle.textContent="🏆 "+t.rankTitle;
+  const pgrid=$("plusGrid");
+  if(pgrid)pgrid.innerHTML=(t.plusCards||[]).map(([title,desc])=>`<button type="button" class="plus-card" data-plus-locked><span class="pl-title"><span class="lock" aria-hidden="true">🔒</span>${esc(title)}</span><span class="pl-desc">${esc(desc)}</span></button>`).join("");
+  $("plusBadge").textContent=t.plusBadge;
+  $("plusPreview").textContent=t.plusLockedNote;
+  const catLabels={movie:"🎬 "+t.catMovie,series:"📺 "+t.catSeries,game:"🎮 "+t.catGame};
+  $("catBar").querySelectorAll(".chip").forEach(b=>{if(catLabels[b.dataset.cat])b.textContent=catLabels[b.dataset.cat];});
+  const secBar=$("libSectionBar");
+  if(secBar){
+    const icons={movie:"🎬",series:"📺",game:"🎮",recover:"🔖"};
+    const names={movie:t.libSectionMovie,series:t.libSectionSeries,game:t.libSectionGame,recover:t.libRecover};
+    secBar.querySelectorAll("button").forEach(b=>{const k=b.dataset.libsec;b.textContent=(icons[k]?icons[k]+" ":"")+(names[k]||"");b.setAttribute("aria-label",names[k]||"");b.title=names[k]||"";});
+    setGroup(secBar,secBar.querySelector(`[data-libsec="${libSection}"]`));
+  }
+  const shareBtn=$("shareLibBtn");if(shareBtn){shareBtn.textContent="🔗 "+t.libShare;shareBtn.setAttribute("aria-label",t.libShare);shareBtn.title=t.libShare;}
+  $("wrappedTitle").textContent=t.wrappedTitle;
+  $("wrappedSub").textContent=t.wrappedSub;
+  $("wrappedBannerTitle").textContent=t.wrappedBannerTitle;
+  $("wrappedBannerText").textContent=t.wrappedBannerText;
+  $("wrappedBannerBtn").textContent=t.wrappedBannerBtn;
+  if(shareInvalid){
+    const notice=$("shareNotice"),txt=$("shareNoticeText");
+    if(notice&&txt){txt.textContent=t.shareInvalid;notice.hidden=false;}
+  }
+  $("deleteAccount").textContent=t.deleteAccountBtn;
+  $("profileLabel").textContent="👤 "+t.profileLabel;
+  $("profileUserLabel").textContent=t.profileUser;
+  $("profileSave").textContent=t.profileSave;
+  $("sessionLabel").textContent=t.sessionLabel;
+  $("logoutBtn").textContent=t.logout;
+  const rankNoteTitle=$("rankNoteTitle");if(rankNoteTitle)rankNoteTitle.setAttribute("aria-label",t.rankNoteTitle);
+  syncAuthText();
+}
+
+/* ---------- Ricerca smart: A casa / Al cinema ---------- */
+function searchNorm(s){
+  let out=String(s==null?"":s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+  const nums=[[2,/\b(due|two|deux|dos|2)\b/g],[3,/\b(tre|three|trois|tres|3)\b/g],[4,/\b(quattro|four|quatre|cuatro|4)\b/g],[5,/\b(cinque|five|cinq|cinco|5)\b/g],[6,/\b(sei|six|seis|6)\b/g],[7,/\b(sette|seven|sept|siete|7)\b/g],[8,/\b(otto|eight|huit|ocho|8)\b/g],[9,/\b(nove|nine|neuf|nueve|9)\b/g],[10,/\b(dieci|ten|dix|diez|10)\b/g]];
+  for(const [n,re] of nums)out=out.replace(re,String(n));
+  return out;
+}
+function searchEdit(a,b,max){
+  const la=a.length,lb=b.length;
+  if(!la)return lb;if(!lb)return la;
+  if(max!=null&&Math.abs(la-lb)>max)return max+1;
+  const d=[];
+  for(let i=0;i<=la;i++)d[i]=[i];
+  for(let j=0;j<=lb;j++)d[0][j]=j;
+  for(let i=1;i<=la;i++){
+    for(let j=1;j<=lb;j++){
+      const cost=a.charAt(i-1)===b.charAt(j-1)?0:1;
+      let val=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+cost);
+      if(i>1&&j>1&&a.charAt(i-1)===b.charAt(j-2)&&a.charAt(i-2)===b.charAt(j-1))val=Math.min(val,d[i-2][j-2]+1);
+      d[i][j]=val;
+    }
+  }
+  return d[la][lb];
+}
+function searchTokenScore(token,field,words){
+  if(!field)return 0;
+  const idx=field.indexOf(token);
+  if(idx===0)return 100;
+  if(idx>0){
+    for(const w of words)if(w.indexOf(token)===0)return 85;
+    return token.length<=2?0:70;
+  }
+  if(token.length<3)return 0;
+  const max=token.length>=6?2:1;
+  let best=0;
+  for(const w of words){
+    if(Math.abs(w.length-token.length)>max)continue;
+    const dist=searchEdit(token,w,max);
+    if(dist<=max){const sc=dist===1?(token.length>=6?60:55):40;if(sc>best)best=sc;}
+  }
+  return best;
+}
+function searchPoolItems(catFilter,allMarkets){
+  const out=[];
+  const markets=allMarkets?COUNTRIES:[country];
+  const rankMap=new Map();
+  for(const mk of markets){
+    for(const c of CATS){
+      if(catFilter&&c!==catFilter)continue;
+      for(const x of charts[`${mk}|${c}`]||[])rankMap.set(x.id,x.rank);
+    }
+  }
+  for(const x of source){
+    if(!markets.includes(x.c))continue;
+    if(catFilter&&x.cat!==catFilter)continue;
+    out.push(rankMap.has(x.id)?{...x,rank:rankMap.get(x.id)}:x);
+  }
+  return out;
+}
+function searchRankPool(pool,tokens,nq){
+  const out=[],seen=new Set();
+  for(const x of pool){
+    const title=searchNorm(x.title);
+    const words=title.split(/[^a-z0-9]+/).filter(Boolean);
+    let total=0,ok=true,sawDirect=false;
+    for(const t of tokens){
+      const sc=searchTokenScore(t,title,words);
+      if(sc>=70)sawDirect=true;
+      if(sc<=0){ok=false;break;}
+      total+=sc;
+    }
+    if(!ok)continue;
+    if(title===nq)total+=150;else if(title.indexOf(nq)===0)total+=100;
+    const key=title+"|"+x.cat;
+    if(seen.has(key))continue;
+    seen.add(key);
+    out.push({x,score:total,direct:sawDirect});
+  }
+  const anyDirect=out.some(o=>o.direct);
+  const list=anyDirect?out.filter(o=>o.direct):out;
+  list.sort((a,b)=>b.score-a.score||(Number(a.x.rank)||999)-(Number(b.x.rank)||999)||a.x.title.localeCompare(b.x.title,"it"));
+  return list.map(o=>o.x);
+}
+function searchTitleMatches(q,catFilter){
+  const nq=searchNorm(q).trim();
+  if(!nq)return [];
+  const tokens=nq.split(/\s+/).filter(Boolean);
+  let res=searchRankPool(searchPoolItems(catFilter,false),tokens,nq);
+  if(!res.length&&country!=="GL")res=searchRankPool(searchPoolItems(catFilter,true),tokens,nq);
+  return res;
+}
+function searchFilmForQuery(q){const m=searchTitleMatches(q,"movie");return m.length?m[0]:null;}
+function searchDistanceMeters(a,b){
+  const R=6371000,toRad=Math.PI/180;
+  const dLat=(b.lat-a.lat)*toRad,dLon=(b.lon-a.lon)*toRad;
+  const x=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(a.lat*toRad)*Math.cos(b.lat*toRad)*Math.sin(dLon/2)*Math.sin(dLon/2);
+  return 2*R*Math.asin(Math.sqrt(x));
+}
+function fmtSearchKm(m){
+  const km=m/1000;
+  return km.toLocaleString("it-IT",{maximumFractionDigits:1,minimumFractionDigits:km<10?1:0})+" km";
+}
+function searchRegionsList(){return window.CinemasData&&CinemasData.getRegions?CinemasData.getRegions():[];}
+function buildSearchRegions(){
+  const sel=$("searchRegion");if(!sel||searchRegionsBuilt)return;
+  const regs=searchRegionsList();if(!regs.length)return;
+  try{const saved=localStorage.getItem("verve:searchRegion");if(saved&&regs.some(r=>r.code===saved))searchRegionCode=saved;}catch(e){}
+  sel.innerHTML=regs.map(r=>`<option value="${esc(r.code)}">${esc(r.name)}</option>`).join("");
+  sel.value=searchRegionCode;
+  searchRegionsBuilt=true;
+}
+function searchRegionCentroid(code){
+  const regs=searchRegionsList();
+  const reg=regs.find(r=>r.code===code)||regs[0];
+  if(!reg)return {lat:42.3,lon:12.4,label:"Italia"};
+  const all=window.CinemasData&&CinemasData.getAll?CinemasData.getAll():[];
+  let lat=0,lon=0,n=0;
+  for(const c of all){if(c.region&&c.region.toLowerCase()===reg.name.toLowerCase()){lat+=c.lat;lon+=c.lng;n++;}}
+  if(n)return {lat:lat/n,lon:lon/n,label:reg.name};
+  const b=reg.bbox;return {lat:(b[0]+b[2])/2,lon:(b[1]+b[3])/2,label:reg.name};
+}
+function setSearchRegionOrigin(code,persist){
+  searchRegionCode=code;
+  if(persist){searchGeoReq++;try{localStorage.setItem("verve:searchRegion",code);}catch(e){}}
+  const c=searchRegionCentroid(code);
+  searchOrigin={lat:c.lat,lon:c.lon,label:c.label,source:"region"};
+  searchGeoStatus="region";
+  const sel=$("searchRegion");if(sel)sel.value=code;
+}
+function ensureSearchCinemas(){
+  if(!window.CinemasData||!CinemasData.loadInitial){searchCinemasError=true;return;}
+  if(searchCinemasLoaded||searchCinemasLoading)return;
+  searchCinemasLoading=true;searchCinemasError=false;
+  CinemasData.loadInitial().then(()=>{
+    searchCinemasLoaded=true;searchCinemasLoading=false;
+    if(searchOrigin&&searchOrigin.source==="region"){const c=searchRegionCentroid(searchRegionCode);searchOrigin={lat:c.lat,lon:c.lon,label:c.label,source:"region"};}
+    update();
+  }).catch(()=>{searchCinemasLoading=false;searchCinemasError=true;update();});
+  update();
+}
+function ensureSearchLocation(){
+  if(searchMode!=="cinema")return;
+  buildSearchRegions();
+  if(searchGeoStatus==="gps"||searchGeoStatus==="locating"||searchGeoStatus==="region"){
+    if(!searchOrigin&&searchGeoStatus==="region")setSearchRegionOrigin(searchRegionCode,false);
+    return;
+  }
+  if(!searchOrigin){
+    const c=searchRegionCentroid(searchRegionCode);
+    searchOrigin={lat:c.lat,lon:c.lon,label:c.label,source:"region"};
+  }
+  if(window.VerveMap&&VerveMap.getUserLoc){
+    const ul=VerveMap.getUserLoc();
+    if(ul&&isFinite(ul.lat)&&isFinite(ul.lon)){
+      searchOrigin={lat:ul.lat,lon:ul.lon,label:"Vicino a te",source:"gps"};
+      searchGeoStatus="gps";
+      if(window.CinemasData&&CinemasData.regionForPoint){const r=CinemasData.regionForPoint(ul.lat,ul.lon);if(r){searchRegionCode=r.code;const sel=$("searchRegion");if(sel)sel.value=r.code;}}
+      update();return;
+    }
+  }
+  if(!navigator.geolocation){searchGeoStatus="region";update();return;}
+  searchGeoStatus="locating";
+  const req=++searchGeoReq;
+  navigator.geolocation.getCurrentPosition(function(pos){
+    if(req!==searchGeoReq)return;
+    searchOrigin={lat:pos.coords.latitude,lon:pos.coords.longitude,label:"Vicino a te",source:"gps",accuracy:pos.coords.accuracy};
+    searchGeoStatus="gps";
+    if(window.CinemasData&&CinemasData.regionForPoint){
+      const r=CinemasData.regionForPoint(pos.coords.latitude,pos.coords.longitude);
+      if(r){searchRegionCode=r.code;const sel=$("searchRegion");if(sel)sel.value=r.code;try{localStorage.setItem("verve:searchRegion",r.code);}catch(e){}}
+    }
+    update();
+  },function(){if(req!==searchGeoReq)return;searchGeoStatus="region";update();},{enableHighAccuracy:true,timeout:10000,maximumAge:0});
+  update();
+}
+function nearestSearchCinemas(origin,limit,maxDist){
+  const all=window.CinemasData&&CinemasData.getAll?CinemasData.getAll():[];
+  const out=[];
+  for(const c of all){
+    if(!isFinite(c.lat)||!isFinite(c.lng))continue;
+    const dist=searchDistanceMeters(origin,{lat:c.lat,lon:c.lng});
+    if(maxDist&&dist>maxDist)continue;
+    out.push({c,dist});
+  }
+  out.sort((a,b)=>a.dist-b.dist);
+  return out.slice(0,limit||4);
+}
+function nearestSearchCinemasForRadius(origin,limit){
+  let radiusKm=SEARCH_RADIUS_DEFAULT_KM;
+  let rows=nearestSearchCinemas(origin,limit,radiusKm*1000);
+  if(!rows.length){radiusKm=SEARCH_RADIUS_MAX_KM;rows=nearestSearchCinemas(origin,limit,radiusKm*1000);}
+  if(!rows.length){rows=nearestSearchCinemas(origin,limit);return {rows,radiusKm:null,expanded:true};}
+  return {rows,radiusKm,expanded:radiusKm>SEARCH_RADIUS_DEFAULT_KM};
+}
+function cinemaShowtimes(filmTitle,c){
+  const h=hashStr(searchNorm(filmTitle||"film")+"|"+String(c.id||c.name));
+  const sala=(h%6)+1;
+  const start=15+(h%3);
+  const offset=h%25;
+  const times=[];
+  for(let i=0;i<3;i++){
+    const mins=start*60+offset+i*150;
+    const hh=Math.floor(mins/60)%24,mm=mins%60;
+    times.push(String(hh).padStart(2,"0")+":"+String(mm).padStart(2,"0"));
+  }
+  return {sala,times};
+}
+function searchCinemaTicketUrl(c){
+  const u=c.ticketsUrl||c.website;
+  if(u)return u;
+  return "https://www.google.com/search?q="+encodeURIComponent('"'+c.name+'" '+(c.city||"")+" orari biglietti");
+}
+function syncSearchModeUI(){
+  const bar=$("searchMode");
+  if(bar)bar.querySelectorAll("[data-search-mode]").forEach(b=>{const on=b.dataset.searchMode===searchMode;b.classList.toggle("on",on);b.setAttribute("aria-pressed",String(on));});
+  const input=$("searchInput");if(input)input.placeholder=searchMode==="cinema"?"Cerca un film al cinema...":"Cerca film, serie o giochi...";
+  const near=$("searchNear");if(near)near.hidden=searchMode!=="cinema";
+  if(searchMode==="cinema"){
+    buildSearchRegions();
+    const sel=$("searchRegion");if(sel&&searchRegionCode)sel.value=searchRegionCode;
+    const lbl=$("searchNearLabel");
+    if(lbl){
+      if(searchGeoStatus==="locating")lbl.textContent=searchOrigin&&searchOrigin.source==="region"?"📍 Zona "+searchOrigin.label:"📍 Cerco la tua posizione…";
+      else if(searchGeoStatus==="gps"||(searchOrigin&&searchOrigin.source==="gps"))lbl.textContent="📍 Vicino a te";
+      else if(searchOrigin&&searchOrigin.source==="region")lbl.textContent="📍 Zona "+searchOrigin.label;
+      else lbl.textContent="📍 Posizione";
+    }
+  }
+}
+function renderHomeSearch(box,q){
+  if(!q){box.innerHTML='<p class="search-empty">Scrivi una o più lettere per cercare tra <strong>film, serie TV e giochi</strong>.</p>';return;}
+  const matches=searchTitleMatches(q,null).slice(0,12);
+  if(!matches.length){box.innerHTML='<p class="search-empty">Nessun titolo trovato per “'+esc(q)+'”. Prova con un titolo parziale o controlla l’ortografia.</p>';return;}
+  let html="";
+  for(const x of matches){
+    const done=completedItems.has(x.id);
+    const rank=Number(x.rank)||0;
+    const meta=[typeIcon(x.cat)+" "+esc(catName(x.cat))];
+    if(x.plat)meta.push((x.status==="now_playing"||x.status==="upcoming")?esc(x.plat):"Su "+esc(x.plat));
+    if(x.cat==="game")meta.push(esc(gameLabel(x)));else if(x.time)meta.push(esc(fmtTime(x.time)));
+    meta.push(esc(x.score)+"/100");
+    html+=`<div class="item search-item${done?" seen":""}" data-search-open="${esc(x.id)}">
+      <div class="rank">#${rank||"—"}</div>
+      <div class="item-body">
+        <div class="item-head"><strong class="title">${esc(x.title)}</strong><span class="open-hint" aria-hidden="true">›</span></div>
+        <div class="search-badges"><span class="search-rank">#${rank||"—"} ${rank&&rank<=10?"· Top 10":"· Classifica"}</span><span class="search-rank trend">${esc(trendLabel(x))}</span></div>
+        <div class="item-meta">${meta.join('<span class="dot">·</span>')}</div>
+      </div>
+    </div>`;
+  }
+  box.innerHTML=html;
+}
+function renderCinemaSearch(box,q){
+  if(!searchCinemasLoaded){
+    if(searchCinemasError)box.innerHTML='<p class="search-empty">Cinema non disponibili. Riprova tra poco.</p>';
+    else{box.innerHTML='<p class="search-empty">Carico i cinema…</p>';if(!searchCinemasLoading)ensureSearchCinemas();}
+    return;
+  }
+  if(!searchOrigin){box.innerHTML='<p class="search-empty">Cerco la tua posizione…</p>';ensureSearchLocation();return;}
+  const all=window.CinemasData&&CinemasData.getAll?CinemasData.getAll():[];
+  if(!all.length){box.innerHTML='<p class="search-empty">Nessun cinema disponibile.</p>';return;}
+  const nearInfo=nearestSearchCinemasForRadius(searchOrigin,4);
+  const near=nearInfo.rows;
+  const film=q?searchFilmForQuery(q):null;
+  const filmTitle=film?film.title:q;
+  let html="";
+  if(q){
+    const rank=film?Number(film.rank)||0:0;
+    const platNote=film&&film.plat?(film.status==="now_playing"||film.status==="upcoming"?` · ${esc(film.plat)}`:` · disponibile anche su ${esc(film.plat)}`):"";
+    html+=`<div class="search-film">
+      <div class="search-film-top"><span class="search-film-kicker">🎬 Al cinema</span>${rank?`<span class="search-rank">#${rank} · ${rank<=10?"Top 10":"Classifica"}</span>`:'<span class="search-rank soft">Nuovo titolo</span>'}</div>
+      <strong class="search-film-title">${esc(filmTitle)}</strong>
+      <p class="mut" style="font-size:12px">${film?`Trovato in classifica${platNote}.`:"Film non presente nel catalogo streaming: ecco i cinema più vicini."}</p>
+    </div>`;
+  }else{
+    html+='<p class="search-empty">Scrivi il titolo di un film per vedere gli orari. Intanto ecco i <strong>cinema più vicini</strong> a te.</p>';
+  }
+  html+=`<p class="search-section-title">Cinema più vicini${filmTitle?` · ${esc(filmTitle)}`:''}${nearInfo.radiusKm?` · entro ${nearInfo.radiusKm} km`:''}</p>`;
+  if(nearInfo.expanded&&nearInfo.radiusKm)html+=`<p class="mut" style="font-size:12px;margin:4px 0 8px">Nessun cinema entro ${SEARCH_RADIUS_DEFAULT_KM} km: raggio allargato a ${nearInfo.radiusKm} km.</p>`;
+  if(!nearInfo.radiusKm&&near.length)html+=`<p class="mut" style="font-size:12px;margin:4px 0 8px">Nessun cinema entro ${SEARCH_RADIUS_MAX_KM} km: ecco i più vicini.</p>`;
+  if(!near.length){html+='<p class="search-empty">Nessun cinema vicino trovato.</p>';box.innerHTML=html;return;}
+  for(const row of near){
+    const c=row.c;
+    const city=c.city||c.region||"Italia";
+    const show=cinemaShowtimes(filmTitle||"film",c);
+    const hours=c.opening_hours||c.hours||"";
+    const timesLine=hours?`<strong>Orari:</strong> ${esc(hours)}`:`<strong>Spettacoli indicativi:</strong> ${esc(show.times.join(" · "))}`;
+    const ticket=searchCinemaTicketUrl(c);
+    html+=`<div class="cine-card">
+      <div class="cine-head"><div><strong class="cine-name">${esc(c.name)}</strong><div class="cine-meta">📍 ${esc(city)} · 📏 a ${esc(fmtSearchKm(row.dist))} da te</div></div><span class="cine-sala">Sala ${show.sala}</span></div>
+      <div class="cine-times">🕒 ${timesLine}</div>
+      <div class="cine-actions"><a class="btn pri" href="${esc(ticket)}" target="_blank" rel="noopener noreferrer">🎟️ Orari / Biglietti</a><button type="button" class="btn cine-route" data-cine-route="${esc(c.id)}">🚗 Portami qui</button></div>
+    </div>`;
+  }
+  box.innerHTML=html;
+}
+function renderSearchResults(){
+  const box=$("searchList");if(!box)return;
+  syncSearchModeUI();
+  const q=(searchQuery||"").trim();
+  if(searchMode==="home")renderHomeSearch(box,q);else renderCinemaSearch(box,q);
+}
+function openSearchCinemaRoute(id){
+  const c=window.CinemasData&&CinemasData.getById?CinemasData.getById(id):null;
+  if(!c){toast("Cinema non trovato");return;}
+  const origin=searchOrigin?{lat:searchOrigin.lat,lon:searchOrigin.lon}:null;
+  setTab("map");
+  if(window.VerveMap&&VerveMap.openCinemaWithRoute)VerveMap.openCinemaWithRoute(c,origin);
+  else if(window.VerveMap&&VerveMap.open)VerveMap.open();
+}
+let lastRenderSig="",detailLang=null;
+function render(){
+  const t=I18N[lang];
+  const rows=getRows();
+  const libSig=(isGuest()?(guestData?.library||[]):library).map(x=>x.id+x.status).join(",");
+  const searchSig=[searchMode,searchQuery,searchGeoStatus,searchRegionCode,searchCinemasLoaded,searchCinemasLoading,searchCinemasError,searchOrigin?searchOrigin.lat.toFixed(3)+","+searchOrigin.lon.toFixed(3)+","+searchOrigin.source:""].join("~");
+  const sig=[lang,country,cat,timeFilter,gameFilter,plus,selected?selected.id:"",completedItems.size,xpTotal,xpToday,tab,lastRun,feedDate,rows.length,shownCount,libSig,libSection,guestMode,searchSig].join("|");
+  if(sig===lastRenderSig)return;
+  lastRenderSig=sig;
+  document.documentElement.lang=lang;
+  rollXp();
+  const shownXp=Math.min(xpTotal,MAX_XP);
+  $("lvlTitle").textContent=`${t.lvl} · ${shownXp}/${MAX_XP}`;
+  $("lvlBar").style.width=(shownXp/MAX_XP*100)+"%";
+  $("lvlSub").textContent=t.sub;
+  $("xpLimit").textContent=t.xpLeft.replace("{n}",String(xpToday)).replace("{max}",String(XP_DAILY)).replace("{r}",String(Math.max(0,XP_DAILY-xpToday)));
+  $("lvlBadge").textContent=plus?t.badgePlus:t.badgeFree;
+  $("lvlBadge").classList.toggle("free",!plus);
+  $("plusTitle").textContent=t.plusTitle;
+  $("plusDesc").textContent=t.plusDesc;
+  $("plusPreview").textContent=t.plusPreview;
+
+  $("tkHeader").textContent=t.tkHead;
+  $("tkHint").textContent=t.tkHint;
+  $("timeLabel").textContent=t.time;
+  $("timeBar").querySelectorAll(".chip").forEach(b=>b.textContent=t[b.dataset.time]);
+  $("gameTypeLabel").textContent=t.gameType;
+  $("gameBar").querySelectorAll(".chip").forEach(b=>b.textContent=t[{all:"gameAll",paid:"gamePaid",free:"gameFree"}[b.dataset.gametype]]);
+  $("timeWrap").hidden=cat==="game";
+  $("gameTypeWrap").hidden=cat!=="game";
+  $("pickForMe").textContent="✨ "+t.forMe;
+  if($("tab-top"))$("tab-top").textContent=t.tabTop.replace("10",String(visibleLimit()));
+  if($("tab-plus"))$("tab-plus").textContent=t.tabPlus;
+  if($("tab-ticket"))$("tab-ticket").textContent=t.tabTicket;
+  if($("tab-library"))$("tab-library").textContent=t.tabLibrary;
+  if($("tab-wrapped"))$("tab-wrapped").textContent=t.tabWrapped;
+  if(isGuest()){
+    ["top","wrapped","plus","ticket"].forEach(n=>{const b=$("tab-"+n);if(b)b.classList.add("locked");});
+  }else{
+    ["top","wrapped","plus","ticket"].forEach(n=>{const b=$("tab-"+n);if(b)b.classList.remove("locked");});
+  }
+  $("updatedAt").textContent=updatedLabel();
+  $("updatedAt").title=feedDate?new Date(feedDate).toLocaleString(lang):"";
+  const rankNoteTitle=$("rankNoteTitle");if(rankNoteTitle)rankNoteTitle.setAttribute("aria-label",t.rankNoteTitle);
+  $("rankNoteText").textContent=t.rankNoteText;
+  $("recalc").textContent=t.recalc;
+  if(detailItem&&detailLang!==lang){
+    detailLang=lang;
+    $("detailTitle").textContent=detailItem.title;
+    $("detailMeta").innerHTML=detailStats(detailItem);
+    renderTrailer(detailItem);
+    $("detailActions").innerHTML=detailActions(detailItem);
+  }
+
+  const visible=rows.slice(0,shownCount);
+  let html="";
+  if(visible.length){
+    for(const x of visible){
+      const done=completedItems.has(x.id);
+      html+=`<div class="item${done?" seen":""}" data-id="${esc(x.id)}">
+      <div class="rank">#${x.rank}</div>
+      <div class="item-body">
+        <div class="item-head">
+          <strong class="title">${esc(x.title)}</strong>
+          <span class="open-hint" aria-hidden="true">›</span>
+        </div>
+        <div class="item-meta">
+          <span>${esc(x.score)}/100</span>
+          <span class="dot">·</span>
+          <span>${x.cat==="game"?esc(gameLabel(x)):esc(fmtTime(x.time))}</span>
+          <span class="dot">·</span>
+          <span class="trend ${trendCls(x)}">${esc(trendLabel(x))}</span>
+        </div>
+        <div class="item-actions">
+          <button type="button" class="btn${done?" seen":""}" data-done="${esc(x.id)}" aria-pressed="${done}"${done?" disabled":""}>${done?t.doneSeen:t.done}</button>
+          <button type="button" class="btn" data-recover="${esc(x.id)}">${t.btnRecover}</button>
+          <button type="button" class="btn pri" data-pick="${esc(x.id)}">${t.pick}</button>
+        </div>
+      </div>
+    </div>`;
+    }
+    if(rows.length>shownCount){
+      html+=`<button type="button" class="btn wide" data-more>${t.more}</button>`;
+    }
+  }else{
+    html=`<p class="mut" style="margin-top:8px">${t.empty}</p>
+    <p class="mut" style="margin-top:4px">${t.emptyFilter}</p>
+    <button type="button" class="btn wide" data-reset>${t.reset}</button>`;
+  }
+  $("list").innerHTML=html;
+  const searchBox=$("searchList");
+  if(searchBox)renderSearchResults();
+  renderTicket();
+  renderLibrary();
+  renderWrapped();
+  renderWrappedBanner();
+  renderDailyDuel();
+  syncControls();
+}
+function renderGuestLibrary(libs){
+  const t=I18N[lang];
+  const watching=libs.filter(x=>x.cat==="series"&&x.status==="watching").slice(0,2);
+  const seen=libs.filter(x=>x.status==="seen");
+  const rec=libs.filter(x=>x.status==="torecover");
+  const row=x=>`<div class="guest-row"><span class="gicon" aria-hidden="true">${typeIcon(x.cat)}</span><div class="gbody"><strong class="title">${esc(x.title)}</strong><span class="mut">${esc(catName(x.cat))}</span></div></div>`;
+  let html=`<div class="guest-hero">
+    <div class="guest-hero-top"><p class="kicker">${esc(t.guestKicker)}</p><span class="badge-soft">${esc(t.guestReadOnly)}</span></div>
+    <strong class="guest-name">${esc(guestData.name||t.guestName)}</strong>
+    <p class="mut">${esc(t.guestCount.replace("{n}",String(libs.length)))}</p>
+  </div>`;
+  if(!libs.length)html+=`<p class="mut" style="margin-top:12px">${esc(t.guestEmpty)}</p>`;
+  html+=`<div class="guest-group"><h3>${esc(t.guestInVision)}</h3>`;
+  html+=watching.length
+    ?watching.map(x=>`<div class="guest-row"><span class="gicon" aria-hidden="true">📺</span><div class="gbody"><strong class="title">${esc(x.title)}</strong><span class="mut"><span class="green-dot"></span>${esc(t.libInVision)}</span></div></div>`).join("")
+    :`<p class="mut">${esc(t.guestNoWatch)}</p>`;
+  html+=`</div>`;
+  html+=`<div class="guest-group"><h3>${esc(t.guestSeen)}</h3>`;
+  if(seen.length){
+    for(const c of ["movie","series","game"]){
+      const items=seen.filter(x=>x.cat===c);
+      if(!items.length)continue;
+      html+=`<p class="guest-sub">${typeIcon(c)} ${esc(catName(c))} · ${items.length}</p>`;
+      html+=items.map(x=>`<div class="guest-row"><span class="gicon" aria-hidden="true">${typeIcon(c)}</span><div class="gbody"><strong class="title">${esc(x.title)}</strong></div></div>`).join("");
+    }
+  }else html+=`<p class="mut">${esc(t.guestNoSeen)}</p>`;
+  html+=`</div>`;
+  if(rec.length){
+    html+=`<div class="guest-group"><h3>${esc(t.guestRecover)}</h3>${rec.map(x=>row(x)).join("")}</div>`;
+  }
+  $("libContent").innerHTML=html;
+  $("libSectionBar").hidden=true;
+  $("shareLibBtn").hidden=true;
+  syncControls();
+}
+function renderLibrary(){
+  const t=I18N[lang];
+  const libs=isGuest()?(guestData.library||[]):library;
+  if(isGuest()){renderGuestLibrary(libs);return;}
+  $("libSectionBar").hidden=false;
+  const iconBtn=(attr,id,icon,label)=>`<button type="button" class="btn" ${attr}="${esc(id)}" aria-label="${esc(label)}" title="${esc(label)}">${icon} ${esc(label)}</button>`;
+  const dateMeta=d=>`<div class="item-meta"><span>🗓️ ${esc(passDate(d))}</span></div>`;
+  let html="";
+  if(libSection==="recover"){
+    const items=libs.filter(x=>x.status==="torecover");
+    html+=`<p class="section-title lib-head">🔖 ${esc(t.libRecover)}</p>`;
+    if(items.length){
+      html+=items.map(x=>`<div class="item" data-id="${esc(x.id)}">
+        <div class="rank" style="font-size:16px">${typeIcon(x.cat)}</div>
+        <div class="item-body">
+          <div class="item-head"><strong class="title">${esc(x.title)}</strong></div>
+          ${dateMeta(x.date)}
+          <div class="item-actions">
+            ${x.cat==="series"?iconBtn("data-lib-move-watching",x.id,"▶️",t.libMoveWatching):""}
+            ${iconBtn("data-lib-move-seen",x.id,"✅",t.libMoveSeen)}
+            ${iconBtn("data-lib-remove",x.id,"🗑️",t.libRemove)}
+          </div>
+        </div>
+      </div>`).join("");
+    }else html+=`<p class="lib-empty">📭 ${esc(t.libRecoverEmpty)}</p>`;
+  }else if(libSection==="series"){
+    const items=libs.filter(x=>x.cat===libSection);
+    const watching=items.filter(x=>x.status==="watching");
+    const seen=items.filter(x=>x.status==="seen");
+    html+=`<p class="section-title lib-head">▶️ ${esc(t.libInVision)}</p>`;
+    if(watching.length){
+      html+=watching.map(x=>`<div class="item" data-id="${esc(x.id)}">
+        <div class="rank" style="font-size:16px">📺</div>
+        <div class="item-body">
+          <div class="item-head"><strong class="title">${esc(x.title)}</strong></div>
+          <div class="item-meta"><span>▶️ ${esc(t.libInVision)}</span><span class="dot">·</span><span>🗓️ ${esc(passDate(x.date))}</span></div>
+          <div class="item-actions">${iconBtn("data-lib-finish",x.id,"✅",t.libFinish)}${iconBtn("data-lib-remove",x.id,"🗑️",t.libRemove)}</div>
+        </div>
+      </div>`).join("");
+    }else html+=`<p class="lib-empty">📭 ${esc(t.libEmptyWatching)}</p>`;
+    html+=`<p class="section-title lib-head">✅ ${esc(t.libSeenTitle)}</p>`;
+    if(seen.length){
+      html+=seen.map(x=>`<div class="item" data-id="${esc(x.id)}">
+        <div class="rank" style="font-size:16px">📺</div>
+        <div class="item-body">
+          <div class="item-head"><strong class="title">${esc(x.title)}</strong></div>
+          ${dateMeta(x.date)}
+          <div class="item-actions">${iconBtn("data-lib-remove",x.id,"🗑️",t.libRemove)}</div>
+        </div>
+      </div>`).join("");
+    }else html+=`<p class="lib-empty">📭 ${esc(t.libEmptySeen)}</p>`;
+  }else{
+    const items=libs.filter(x=>x.cat===libSection);
+    html+=`<p class="section-title lib-head">✅ ${esc(t.libSeenTitle)}</p>`;
+    if(items.length){
+      html+=items.map(x=>`<div class="item" data-id="${esc(x.id)}">
+        <div class="rank" style="font-size:16px">${typeIcon(x.cat)}</div>
+        <div class="item-body">
+          <div class="item-head"><strong class="title">${esc(x.title)}</strong></div>
+          ${dateMeta(x.date)}
+          <div class="item-actions">${iconBtn("data-lib-remove",x.id,"🗑️",t.libRemove)}</div>
+        </div>
+      </div>`).join("");
+    }else html+=`<p class="lib-empty">📭 ${esc(t.libEmptySeen)}</p>`;
+  }
+  $("libContent").innerHTML=html;
+  $("shareLibBtn").hidden=false;
+  syncControls();
+}
+function renderWrapped(){
+  const t=I18N[lang];
+  const box=$("wrappedContent");if(!box)return;
+  const cats=["movie","series","game"];
+  let html="";
+  let any=false;
+  const {dom,sur}=weeklyHighlights();
+  if(dom||sur){
+    html+=`<div class="wrapped-lead">`;
+    if(dom)html+=`<button type="button" class="wrapped-card" data-wrapped-detail="${esc(dom.id)}">
+      <span class="kicker">${esc(t.wrappedLeadTitle)}</span>
+      <strong class="title">${esc(dom.title)}</strong>
+      <span class="wrapped-meta">${esc(catName(dom.cat))} · ${esc(t.wrappedHold.replace("{n}",String(dom.consistency)).replace("{days}",String(dom.totalDays)))}</span>
+    </button>`;
+    if(sur)html+=`<button type="button" class="wrapped-card surprise" data-wrapped-detail="${esc(sur.id)}">
+      <span class="kicker">${esc(t.wrappedSurpriseTitle)}</span>
+      <strong class="title">${esc(sur.title)}</strong>
+      <span class="wrapped-meta">${esc(catName(sur.cat))} · ${esc(t.wrappedJump.replace("{from}",String(sur.from)).replace("{to}",String(sur.to)))}</span>
+    </button>`;
+    html+=`</div>`;
+  }
+  for(const c of cats){
+    const items=weeklyTop3(c);
+    if(!items||!items.length)continue;
+    any=true;
+    const catLabel=catName(c);
+    html+=`<div class="wrapped-section"><h3>${esc(t.wrappedTop3.replace("{cat}",catLabel))}</h3>`;
+    for(const x of items){
+      const done=completedItems.has(x.id);
+      html+=`<div class="wrapped-row">
+        <div class="wrapped-pos">#${x.rank}</div>
+        <div>
+          <strong class="title">${esc(x.title)}</strong>
+          <div class="wrapped-meta">${esc(t.wrappedScore)}: ${x.weeklyScore} · ${esc(t.wrappedConsistency.replace("{n}",String(x.consistency)))}${x.cat==="game"?"":" · "+esc(fmtTime(x.time))}</div>
+          <div class="item-actions" style="margin-top:6px">
+            <button type="button" class="btn" data-wrapped-detail="${esc(x.id)}">${esc(t.wrappedDetail)}</button>
+            <button type="button" class="btn" data-wrapped-recover="${esc(x.id)}">${esc(t.btnRecover)}</button>
+          </div>
+        </div>
+      </div>`;
+    }
+    html+=`</div>`;
+  }
+  if(!any&&!dom&&!sur)html=`<p class="mut" style="margin-top:8px">${esc(t.wrappedEmpty)}</p>`;
+  box.innerHTML=html;
+}
+function renderWrappedBanner(){
+  const el=$("wrappedBanner");if(!el)return;
+  if(!wrappedBannerReady||isGuest()){el.hidden=true;return;}
+  el.hidden=false;
+}
+// ---- Daily flash challenge (Sfida Lampo del Giorno) ----
+// Sfida e ritmo settimanale: memoria + profilo Supabase, mai localStorage.
+let duelState={},weekState={};
+function loadDuel(){return duelState&&typeof duelState==="object"?duelState:{};}
+function saveDuel(d){duelState=d;if(window.VerveAuth&&VerveAuth.configured)VerveAuth.updateProfile({duel:d}).catch(()=>{});}
+function duelVoteToday(){const d=loadDuel();return d&&d.date===todayKey()?d:null;}
+function weekKey(){
+  const d=new Date();
+  const date=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  const dayNum=date.getUTCDay()||7;
+  date.setUTCDate(date.getUTCDate()+4-dayNum);
+  const yearStart=new Date(Date.UTC(date.getUTCFullYear(),0,1));
+  const weekNo=Math.ceil((((date-yearStart)/86400000)+1)/7);
+  return `${date.getUTCFullYear()}-W${String(weekNo).padStart(2,"0")}`;
+}
+function loadWeek(){return weekState&&typeof weekState==="object"?weekState:{};}
+function saveWeek(w){weekState=w;if(window.VerveAuth&&VerveAuth.configured)VerveAuth.updateProfile({week:w}).catch(()=>{});}
+function trackWeekDay(){
+  const wk=weekKey();
+  const w=loadWeek();
+  const days=(w.week===wk&&Array.isArray(w.days))?w.days:[];
+  const today=todayKey();
+  if(!days.includes(today))days.push(today);
+  saveWeek({week:wk,days});
+}
+function weekActiveCount(){
+  const w=loadWeek();
+  if(w.week!==weekKey())return 0;
+  return Array.isArray(w.days)?w.days.length:0;
+}
+function dailyDuelPair(){
+  const pool=source.filter(x=>x.c===country).slice().sort((a,b)=>Number(b.score)-Number(a.score)||String(a.title).localeCompare(String(b.title)));
+  if(pool.length<2)return null;
+  const top=pool.slice(0,Math.min(12,pool.length));
+  const h=hashStr(todayKey()+"|"+country);
+  let i=h%top.length;
+  let j=(h*7+3)%top.length;
+  if(j===i)j=(j+1)%top.length;
+  return [top[i],top[j]];
+}
+function openDuelModal(){
+  if(isGuest())return;
+  const m=$("duelModal");if(!m||!dailyDuelPair())return;
+  m.hidden=false;m.setAttribute("aria-hidden","false");
+}
+function closeDuelModal(){
+  const m=$("duelModal");if(!m)return;
+  m.hidden=true;m.setAttribute("aria-hidden","true");
+}
+function renderDailyDuel(){
+  const box=$("dailyDuel");if(!box)return;
+  if(isGuest()){box.innerHTML="";return;}
+  const t=I18N[lang];
+  const pair=dailyDuelPair();
+  const vote=duelVoteToday();
+  const weekCount=weekActiveCount();
+  let html=`<p class="mut" style="margin-top:0;font-size:13px">${esc(t.duelQuestion)}</p>`;
+  if(!pair){html+=`<p class="mut" style="margin-top:6px">${esc(t.wrappedEmpty)}</p>`;}
+  else if(!vote){
+    html+=`<div class="duel-options" style="margin-top:8px">`;
+    for(const x of pair){
+      const meta=x.cat==="game"?esc(gameLabel(x)):esc(fmtTime(x.time));
+      html+=`<button type="button" class="btn" data-duel-vote="${esc(x.id)}" style="justify-content:flex-start;text-align:left">${esc(x.title)}${meta?` · ${meta}`:""}</button>`;
+    }
+    html+=`</div>`;
+  }else{
+    const chosen=findItem(vote.pick)||pair.find(x=>x.id===vote.pick)||pair[0];
+    html+=`<p class="mut" style="margin-top:6px">${esc(t.duelResult.replace("{title}",chosen.title))}</p>`;
+    html+=`<div class="item-actions" style="margin-top:8px">
+      <button type="button" class="btn pri" data-duel-detail="${esc(chosen.id)}">${esc(t.duelDetail)}</button>
+      <button type="button" class="btn" data-duel-recover="${esc(chosen.id)}">${esc(t.duelRecover)}</button>
+    </div>`;
+    html+=`<p class="mut" style="margin-top:6px;font-size:12px">${esc(t.duelVoted)}</p>`;
+  }
+  html+=`<p class="mut" style="margin-top:8px;font-size:12px">${esc(t.weekActive.replace("{n}",String(weekCount)))}</p>`;
+  box.innerHTML=html;
+}
+const update=()=>{render();save();};
+
+// detail open
+function renderTrailer(item){
+  const box=$("detailTrailer");if(!box)return;
+  const t=I18N[lang];
+  const url=safeTrailerUrl(item&&item.trailerUrl);
+  if(url&&isDirectMedia(url)){
+    box.innerHTML=`<div class="trailer"><div class="yt-fallback"><p>${esc(t.trailer)}</p><button type="button" class="btn pri" data-play-trailer="${esc(url)}">${esc(t.playTrailer)}</button></div></div>`;
+  }else if(url){
+    box.innerHTML=`<div class="trailer"><div class="yt-fallback"><p>${esc(t.trailer)}</p><a class="btn pri" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(t.watchTrailerYT)}</a></div></div>`;
+  }else{
+    const q=encodeURIComponent((item.title||"")+" official trailer").replace(/%20/g,"+");
+    const yt="https://www.youtube.com/results?search_query="+q;
+    box.innerHTML=`<div class="trailer"><div class="yt-fallback"><p>${esc(t.trailer)}</p><a class="btn pri" href="${yt}" target="_blank" rel="noopener noreferrer">${esc(t.watchTrailerYT)}</a></div></div>`;
+  }
+}
+function detailStats(item){
+  if(!item)return "";
+  const t=I18N[lang];
+  const rows=[[t.dCat,catName(item.cat),""]];
+  if(item.cat==="game")rows.push([t.dType,gameLabel(item),""]);
+  else if(item.time)rows.push([t.dDur,fmtTime(item.time),""]);
+  rows.push([t.dScore,`${item.score}/100`,""]);
+  rows.push([t.dTrend,trendLabel(item),trendCls(item)]);
+  if(COUNTRY_NAMES[item.c])rows.push([t.dMarket,COUNTRY_NAMES[item.c],""]);
+  return rows.map(([k,v,cls])=>`<div class="ds"><span class="k">${esc(k)}</span><span class="v${cls?" "+cls:""}">${esc(v)}</span></div>`).join("");
+}
+function closeDetail(){
+  $("detailOverlay").hidden=true;
+  const b=$("detailTrailer");if(b)b.innerHTML="";
+  detailItem=null;
+}
+function openDetail(item){
+  if(isGuest())return;
+  detailItem=item;detailLang=lang;
+  $("detailTitle").textContent=item.title;
+  $("detailMeta").innerHTML=detailStats(item);
+  renderTrailer(item);
+  $("detailActions").innerHTML=detailActions(item);
+  $("detailOverlay").hidden=false;
+}
+function detailActions(item){
+  const t=I18N[lang];
+  let html="";
+  if(item.cat==="movie"){
+    html+=`<button type="button" class="btn" data-detail-seen>${t.detailSeen}</button>`;
+    html+=`<button type="button" class="btn pri" data-detail-confirm>${t.detailConfirm}</button>`;
+    html+=`<button type="button" class="btn" data-detail-cinemas>Cerca cinema vicini</button>`;
+  }else if(item.cat==="game"){
+    html+=`<button type="button" class="btn" data-detail-played>${t.detailPlayed}</button>`;
+    html+=`<button type="button" class="btn pri" data-detail-confirm-game>${t.detailConfirmGame}</button>`;
+  }else if(item.cat==="series"){
+    html+=`<button type="button" class="btn pri" data-detail-start-series>${t.detailStartSeries}</button>`;
+  }
+  html+=`<button type="button" class="btn" data-detail-recover>${t.btnRecover}</button>`;
+  html+=`<button type="button" class="btn" data-detail-pick>${t.detailPick}</button>`;
+  return html;
+}
+
+const searchListEl=$("searchList");
+if(searchListEl)searchListEl.addEventListener("click",e=>{
+  const routeBtn=e.target.closest("[data-cine-route]");
+  if(routeBtn){e.preventDefault();openSearchCinemaRoute(routeBtn.dataset.cineRoute);return;}
+  const openEl=e.target.closest("[data-search-open]");
+  if(openEl){const item=findItem(openEl.dataset.searchOpen);if(item)openDetail(item);return;}
+  const doneBtn=e.target.closest("[data-done]");
+  if(doneBtn){const item=findItem(doneBtn.dataset.done);if(item&&!completedItems.has(item.id))markSeenXp(item);return;}
+  const recBtn=e.target.closest("[data-recover]");
+  if(recBtn){const item=findItem(recBtn.dataset.recover);if(item)addToRecover(item);return;}
+  const pickBtn=e.target.closest("[data-pick]");
+  if(pickBtn){const item=findItem(pickBtn.dataset.pick);if(item)createTicket(item);return;}
+  if(e.target.closest("button"))return;
+  const itemEl=e.target.closest(".item");
+  if(itemEl&&itemEl.dataset.id){const it=findItem(itemEl.dataset.id);if(it)openDetail(it);}
+});
+$("list").addEventListener("click",e=>{
+  if(e.target.closest("[data-reset]")){resetFilters();return;}
+  const moreBtn=e.target.closest("[data-more]");
+  if(moreBtn){shownCount=Math.min(shownCount+PAGE_SIZE,getRows().length);render();return;}
+  const doneBtn=e.target.closest("[data-done]");
+  if(doneBtn){
+    const item=findItem(doneBtn.dataset.done);
+    if(!item||completedItems.has(item.id))return;
+    markSeenXp(item);
+    return;
+  }
+  const recBtn=e.target.closest("[data-recover]");
+  if(recBtn){
+    const item=findItem(recBtn.dataset.recover);
+    if(item)addToRecover(item);
+    return;
+  }
+  const pickBtn=e.target.closest("[data-pick]");
+  if(pickBtn){
+    const item=findItem(pickBtn.dataset.pick);
+    if(item)createTicket(item);
+    return;
+  }
+  if(e.target.closest("button"))return;
+  const itemEl=e.target.closest(".item");
+  if(itemEl&&itemEl.dataset.id){
+    const it=findItem(itemEl.dataset.id);
+    if(it)openDetail(it);
+  }
+});
+$("pickForMe").addEventListener("click",()=>{
+  const full=getPool();
+  if(!full.length){toast(I18N[lang].empty);return;}
+  let pool=full.filter(x=>!completedItems.has(x.id));
+  if(!pool.length)pool=full;
+  refreshSuggested();
+  let fresh=pool.filter(x=>!suggestedToday.includes(x.id));
+  if(!fresh.length){
+    const inPool=new Set(pool.map(x=>x.id));
+    suggestedToday=suggestedToday.filter(id=>!inPool.has(id));
+    fresh=pool;
+  }
+  const others=fresh.filter(x=>x.id!==selected?.id);
+  const choices=others.length?others:fresh;
+  const pick=choices[Math.floor(Math.random()*choices.length)];
+  suggestedToday.push(pick.id);
+  createTicket(pick);
+});
+$("ticketBox").addEventListener("click",e=>{
+  if(e.target.closest("[data-copy]")){if(selected)copyText(ticketText()).then(ok=>toast(ok?I18N[lang].copied:I18N[lang].fail));return;}
+  if(e.target.closest("[data-share]"))shareTicket();
+});
+[["langBar","lang",v=>lang=v],["countryBar","c",v=>country=v],["catBar","cat",v=>cat=v],["timeBar","time",v=>timeFilter=v],["gameBar","gametype",v=>gameFilter=v]]
+  .forEach(([id,key,set])=>$(id).addEventListener("click",e=>{
+    const b=e.target.closest(`[data-${key}]`);if(!b)return;
+    setGroup($(id),b);set(b.dataset[key]);shownCount=HOME_PREVIEW;update();
+  }));
+$("plusGrid").addEventListener("click",e=>{
+  if(e.target.closest("[data-plus-locked]"))toast(I18N[lang].plusLockedMsg);
+});
+
+const bottomNav=$("bottomNav");
+if(bottomNav)bottomNav.addEventListener("click",e=>{
+  const b=e.target.closest("[data-tab]");
+  if(b){
+    const name=b.dataset.tab;
+    if(isGuest()&&name!=="library"&&name!=="map"&&name!=="search"){toast(I18N[lang].lockedMsg);return;}
+    setTab(name);
+    return;
+  }
+});
+function openSettings(){
+  if(isGuest()){toast(I18N[lang].lockedMsg);return;}
+  const ov=$("settingsOverlay");if(!ov)return;
+  ov.hidden=false;ov.setAttribute("aria-hidden","false");
+  const x=$("closeSettings");if(x)setTimeout(()=>x.focus(),0);
+}
+function closeSettings(){
+  const ov=$("settingsOverlay");if(!ov)return;
+  ov.hidden=true;ov.setAttribute("aria-hidden","true");
+}
+const settingsSections=$("settingsSections");
+if(settingsSections)settingsSections.addEventListener("click",e=>{
+  const b=e.target.closest("[data-open-tab]");if(!b)return;
+  const name=b.dataset.openTab,anchor=b.dataset.openAnchor||"";
+  closeSettings();
+  setTab(name);
+  if(anchor)requestAnimationFrame(()=>{const el=$(anchor);if(el)el.scrollIntoView({behavior:"smooth",block:"start"});});
+});
+const searchInput=$("searchInput");
+if(searchInput)searchInput.addEventListener("input",()=>{
+  searchQuery=searchInput.value.trim();
+  update();
+});
+const searchModeBar=$("searchMode");
+if(searchModeBar)searchModeBar.addEventListener("click",e=>{
+  const btn=e.target.closest("[data-search-mode]");if(!btn)return;
+  const next=btn.dataset.searchMode==="cinema"?"cinema":"home";
+  if(next===searchMode)return;
+  searchMode=next;
+  if(searchMode==="cinema"){buildSearchRegions();ensureSearchCinemas();ensureSearchLocation();}
+  update();
+});
+const searchRegionEl=$("searchRegion");
+if(searchRegionEl)searchRegionEl.addEventListener("change",()=>{
+  setSearchRegionOrigin(searchRegionEl.value,true);
+  update();
+});
+$("recalc").addEventListener("click",()=>{
+  runDailyEngine();shownCount=HOME_PREVIEW;update();toast(I18N[lang].recalcDone);
+});
+document.addEventListener("visibilitychange",()=>{
+  if(!document.hidden&&!isToday(lastRun)){runDailyEngine();update();loadFeed();}
+});
+
+$("settingsBtn").addEventListener("click",openSettings);
+$("closeSettings").addEventListener("click",e=>{e.stopPropagation();closeSettings();});
+$("settingsOverlay").addEventListener("click",e=>{if(e.target===$("settingsOverlay"))closeSettings();});
+const closeDuelBtn=$("closeDuel");if(closeDuelBtn)closeDuelBtn.addEventListener("click",closeDuelModal);
+const duelModalEl=$("duelModal");if(duelModalEl)duelModalEl.addEventListener("click",e=>{if(e.target===duelModalEl)closeDuelModal();});
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  const ov=$("settingsOverlay"),dm=$("duelModal");
+  if(ov&&!ov.hidden){closeSettings();return;}
+  if(dm&&!dm.hidden){closeDuelModal();return;}
+  closeDetail();
+});
+
+$("closeDetail").addEventListener("click",()=>{closeDetail();});
+$("detailOverlay").addEventListener("click",e=>{
+  if(e.target===$("detailOverlay")){closeDetail();return;}
+  const playBtn=e.target.closest("[data-play-trailer]");
+  if(playBtn){
+    const u=safeTrailerUrl(playBtn.getAttribute("data-play-trailer"));
+    if(!u||!isDirectMedia(u))return;
+    $("detailTrailer").innerHTML=`<div class="trailer"><video controls playsinline autoplay src="${esc(u)}"></video></div>`;
+    return;
+  }
+  if(e.target.closest("[data-detail-seen]")){if(detailItem)markSeenXp(detailItem);return;}
+  if(e.target.closest("[data-detail-played]")){if(detailItem)markSeenXp(detailItem);return;}
+  if(e.target.closest("[data-detail-confirm]")){if(detailItem)addToHistory(detailItem);return;}
+  if(e.target.closest("[data-detail-confirm-game]")){if(detailItem)addToHistory(detailItem);return;}
+  if(e.target.closest("[data-detail-start-series]")){if(detailItem)startSeries(detailItem);return;}
+  if(e.target.closest("[data-detail-recover]")){if(detailItem){addToRecover(detailItem);}return;}
+  if(e.target.closest("[data-detail-pick]")){if(detailItem){createTicket(detailItem);closeDetail();}return;}
+  if(e.target.closest("[data-detail-cinemas]")){closeDetail();setTab("map");if(window.VerveMap&&VerveMap.open)window.VerveMap.open();return;}
+});
+
+// library events
+$("libSectionBar").addEventListener("click",e=>{
+  const b=e.target.closest("[data-libsec]");if(!b)return;
+  libSection=b.dataset.libsec;
+  setGroup($("libSectionBar"),b);
+  renderLibrary();
+});
+$("libContent").addEventListener("click",e=>{
+  if(isGuest())return;
+  const finish=e.target.closest("[data-lib-finish]");
+  if(finish){const x=library.find(i=>i.id===finish.dataset.libFinish);if(x){x.status="seen";x.date=Date.now();dbSave(x);update();}return;}
+  const mw=e.target.closest("[data-lib-move-watching]");
+  if(mw){moveRecoverToWatching(mw.dataset.libMoveWatching);return;}
+  const ms=e.target.closest("[data-lib-move-seen]");
+  if(ms){moveRecoverToSeen(ms.dataset.libMoveSeen);return;}
+  const rm=e.target.closest("[data-lib-remove]");
+  if(rm){library=library.filter(i=>i.id!==rm.dataset.libRemove);dbDelete(rm.dataset.libRemove);update();}
+});
+$("wrappedContent").addEventListener("click",e=>{
+  const det=e.target.closest("[data-wrapped-detail]");
+  if(det){const item=findItem(det.dataset.wrappedDetail);if(item)openDetail(item);return;}
+  const rec=e.target.closest("[data-wrapped-recover]");
+  if(rec){const item=findItem(rec.dataset.wrappedRecover);if(item)addToRecover(item);return;}
+});
+$("dailyDuel").addEventListener("click",e=>{
+  const voteBtn=e.target.closest("[data-duel-vote]");
+  if(voteBtn){
+    const id=voteBtn.dataset.duelVote;
+    const item=findItem(id);
+    if(!item||duelVoteToday())return;
+    rollXp();
+    let gained=false;
+    if(xpToday<XP_DAILY&&xpTotal<MAX_XP){xpToday++;xpTotal=Math.min(MAX_XP,xpTotal+1);gained=true;}
+    saveDuel({date:todayKey(),pick:id,xp:gained});
+    trackWeekDay();dbXp();
+    update();
+    toast(gained?`+1 XP · ${item.title}`:I18N[lang].xpEnd);
+    return;
+  }
+  const det=e.target.closest("[data-duel-detail]");
+  if(det){const item=findItem(det.dataset.duelDetail);if(item)openDetail(item);return;}
+  const rec=e.target.closest("[data-duel-recover]");
+  if(rec){const item=findItem(rec.dataset.duelRecover);if(item)addToRecover(item);return;}
+});
+$("wrappedBannerBtn").addEventListener("click",()=>setTab("wrapped"));
+$("shareLibBtn").addEventListener("click",()=>{
+  const t=I18N[lang];
+  const url=window.VerveAuth?VerveAuth.shareUrl():"";
+  if(!url){toast(t.authHint);return;}
+  if(navigator.share){
+    navigator.share({title:"Verve",text:t.libGuestTitle.replace("{name}",userName||t.guestName),url})
+      .then(()=>toast(t.libShared))
+      .catch(()=>{copyText(url).then(ok=>toast(ok?t.libShared:t.fail));});
+  }else{
+    copyText(url).then(ok=>toast(ok?t.libShared:t.fail));
+  }
+});
+
+/* ---------- account: consenso, accesso, profilo ---------- */
+const CONSENT_KEY="verve:consent";
+let consentGiven=false,authMode="login",accountLoaded=false,feedStarted=false,cookieChoice="essential";
+
+function readConsent(){
+  try{return JSON.parse(localStorage.getItem(CONSENT_KEY))||null;}catch(e){return null;}
+}
+function storeConsent(){
+  try{localStorage.setItem(CONSENT_KEY,JSON.stringify({v:1,choice:cookieChoice,at:new Date().toISOString()}));}catch(e){}
+}
+function authErrText(code,extra,detail){
+  const t=I18N[lang];
+  if(code==="locked")return t.authLocked.replace("{min}",String(Math.max(1,Math.ceil(Number(extra||300)/60))));
+  if(code==="email_exists")return t.authEmailExists;
+  if(code==="email_not_confirmed")return t.authEmailNotConfirmed;
+  if(code==="invalid_credentials")return t.authBadCreds;
+  if(code==="login_failed")return detail||t.authGeneric;
+  return {invalid_email:t.authInvalidEmail,weak_password:t.authWeakPassword,invalid_username:t.authInvalidUser,signup_failed:t.authSignupFail,not_configured:t.authNotConfigured,invalid_image:t.avatarHint,image_too_large:t.avatarHint,upload_failed:t.syncFail,revoke_failed:t.syncFail,delete_failed:t.syncFail,library_load_failed:t.syncFail,save_failed:t.syncFail}[code]||t.authGeneric;
+}
+function authMsg(text,ok){
+  const el=$("authMsg");if(!el)return;
+  el.textContent=text||"";el.classList.toggle("ok",!!ok);
+}
+const PASS_LABELS={it:{show:"Mostra password",hide:"Nascondi password"},en:{show:"Show password",hide:"Hide password"},fr:{show:"Afficher le mot de passe",hide:"Masquer le mot de passe"}};
+const EYE_OPEN_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF_SVG='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/><line x1="3" y1="3" x2="21" y2="21"/></svg>';
+function passInputs(){return Array.from(document.querySelectorAll(".pw-wrap input"));}
+function passToggleFor(inp){const w=inp&&inp.closest(".pw-wrap");return w?w.querySelector(".pw-toggle"):null;}
+function syncPassToggle(inp){
+  if(!inp)inp=$("authPass");
+  const btn=passToggleFor(inp);if(!btn)return;
+  const visible=inp.type==="text";
+  btn.innerHTML=visible?EYE_OFF_SVG:EYE_OPEN_SVG;
+  const L=(PASS_LABELS[lang]||PASS_LABELS.it);
+  btn.setAttribute("aria-label",visible?L.hide:L.show);
+  btn.setAttribute("aria-pressed",String(visible));
+}
+function syncAllPassToggles(){passInputs().forEach(syncPassToggle);}
+function resetPassVisibility(){passInputs().forEach(inp=>{if(inp.type!=="password")inp.type="password";syncPassToggle(inp);});}
+document.querySelectorAll(".pw-toggle").forEach(btn=>{btn.addEventListener("click",()=>{const inp=btn.closest(".pw-wrap").querySelector("input");if(!inp)return;inp.type=inp.type==="password"?"text":"password";syncPassToggle(inp);});});
+function syncAuthText(){
+  const t=I18N[lang];
+  $("consentTitle").textContent=t.consentTitle;
+  $("consentText").textContent=t.consentText;
+  $("cookieTitle").textContent=t.cookieTitle;
+  $("cookieText").textContent=t.cookieText;
+  $("cookieAccept").textContent=t.cookieAccept;
+  $("cookieReject").textContent=t.cookieReject;
+  $("consentCheckText").textContent=t.consentCheck;
+  $("consentEnter").textContent=t.consentEnter;
+  $("authTitle").textContent=t.authTitle;
+  $("authHint").textContent=t.authHint;
+  $("authTabLogin").textContent=t.authLogin;
+  $("authTabSignup").textContent=t.authSignup;
+  $("authNameLabel").textContent=t.authNameLabel;
+  $("authPassHint").textContent=t.authPassHint;
+  $("googleBtn").textContent=t.authGoogle;
+  $("resendConfirmBtn").textContent=t.resendConfirmLabel;
+  $("authSubmit").textContent=authMode==="signup"?t.authSubmitSignup:t.authSubmitLogin;
+  const legal=`<a href="privacy.html" target="_blank" rel="noopener noreferrer">${esc(t.privacyLink)}</a> · <a href="termini.html" target="_blank" rel="noopener noreferrer">${esc(t.termsLink)}</a>`;
+  $("consentLegal").innerHTML=legal;
+  $("authLegal").innerHTML=legal;
+  syncAllPassToggles();
+}
+let recoveryMode=false;
+function setAuthMode(mode){
+  if(mode==="recovery"){
+    recoveryMode=true;
+    authMode="login";
+    const t=I18N[lang];
+    $("authNameWrap").hidden=true;
+    $("authTabs").hidden=true;
+    $("authEmail").closest("label").hidden=true;
+    $("authPass").setAttribute("autocomplete","new-password");
+    $("authSubmit").textContent="Salva nuova password";
+    $("forgotPassBtn").hidden=true;
+    $("googleBtn").hidden=true;
+    $("resendConfirmBtn").hidden=true;
+    $("authPassHint").textContent="Minimo 8 caratteri.";
+    resetPassVisibility();
+    authMsg("");
+    return;
+  }
+  recoveryMode=false;
+  authMode=mode;
+  const signup=mode==="signup",t=I18N[lang];
+  $("authNameWrap").hidden=!signup;
+  $("authEmail").closest("label").hidden=false;
+  $("authTabs").hidden=false;
+  $("googleBtn").hidden=false;
+  $("authPass").setAttribute("autocomplete",signup?"new-password":"current-password");
+  $("authSubmit").textContent=signup?t.authSubmitSignup:t.authSubmitLogin;
+  $("authTabLogin").classList.toggle("on",!signup);
+  $("authTabSignup").classList.toggle("on",signup);
+  $("authTabLogin").setAttribute("aria-pressed",String(!signup));
+  $("authTabSignup").setAttribute("aria-pressed",String(signup));
+  $("forgotPassBtn").hidden=signup;
+  $("resendConfirmBtn").hidden=true;
+  resetPassVisibility();
+  authMsg("");
+}
+function renderProfile(s){
+  const p=(s&&s.profile)||{};
+  if(p.username)userName=p.username;
+  const input=$("profileUser");if(input)input.value=p.username||"";
+}
+async function loadAccount(){
+  if(!(window.VerveAuth&&VerveAuth.configured))return;
+  try{
+    const res=await VerveAuth.pullLibrary();
+    library=res.rows||[];
+    completedItems=new Set(library.filter(x=>x.status==="seen").map(x=>x.id));
+    const p=res.profile||{};
+    xpTotal=Math.min(MAX_XP,Number(p.xp_total)||0);
+    xpDay=p.xp_day||todayKey();
+    xpToday=Number(p.xp_today)||0;
+    duelState=p.duel||{};
+    weekState=p.week||{};
+    if(p.username){userName=p.username;const inp=$("profileUser");if(inp)inp.value=p.username;}
+    if(xpDay!==todayKey()){xpDay=todayKey();xpToday=0;dbXp();}
+    update();
+  }catch(e){toast(I18N[lang].syncFail);}
+}
+function loadFeedOnce(){
+  if(feedStarted)return;
+  feedStarted=true;
+  loadFeed().finally(()=>{
+    if(!isGuest()&&!duelModalShown){duelModalShown=true;setTimeout(openDuelModal,350);}
+  });
+  loadWeekly().then(()=>renderWrapped());
+}
+function renderAuthState(s){
+  s=s||(window.VerveAuth?VerveAuth.get():{session:null,configured:false,profile:null});
+  const signed=!!s.session;
+  $("app").hidden=!signed || recoveryMode;
+  if(!consentGiven){$("authGate").hidden=true;return;}
+  if(recoveryMode){$("authGate").hidden=false;$("app").hidden=true;return;}
+  $("authGate").hidden=signed;
+  if(signed){
+    resetPassVisibility();
+    renderProfile(s);
+    if(!accountLoaded){accountLoaded=true;loadAccount();}
+    loadFeedOnce();
+  }else{
+    accountLoaded=false;
+    closeSettings();closeDuelModal();
+    library=[];completedItems=new Set();selected=null;userName="";xpTotal=0;xpToday=0;duelState={};weekState={};
+    if(!s.configured)authMsg(I18N[lang].authNotConfigured);
+  }
+}
+function showConsent(){
+  consentGiven=false;
+  $("consentGate").hidden=false;
+  $("authGate").hidden=true;
+  $("app").hidden=true;
+  syncAuthText();
+}
+function initGateFlow(){
+  if(!window.VerveAuth){
+    syncAuthText();
+    authMsg(I18N[lang].authNotConfigured);
+    if(readConsent()){
+      consentGiven=true;
+      $("consentGate").hidden=true;
+      $("authGate").hidden=false;
+      $("app").hidden=true;
+    }else showConsent();
+    return;
+  }
+  VerveAuth.setAuthEventHook((event,s)=>{
+    if(event==="PASSWORD_RECOVERY"){
+      recoveryMode=true;
+      consentGiven=true;
+      $("consentGate").hidden=true;
+      setAuthMode("recovery");
+      renderAuthState(VerveAuth.get());
+      return;
+    }
+    if(event==="SIGNED_IN"){
+      try{
+        const url=new URL(window.location.href);
+        const hasCode=url.searchParams.has("code")||window.location.hash.indexOf("access_token")!==-1||url.searchParams.get("type")==="signup";
+        if(hasCode){
+          toast("Email confermata. Accesso effettuato.");
+          history.replaceState(null,"",window.location.pathname);
+        }
+      }catch(e){}
+    }
+  });
+  VerveAuth.start().then(()=>{
+    syncAuthText();
+    try{
+      const url=new URL(window.location.href);
+      const recovery=url.searchParams.get("type")==="recovery" || window.location.hash.indexOf("type=recovery")!==-1;
+      if(recovery){recoveryMode=true;setAuthMode("recovery");}
+      const hasCode=url.searchParams.has("code") || window.location.hash.indexOf("access_token")!==-1;
+      const s=VerveAuth.get();
+      if(hasCode && s.session && !recovery){toast("Email confermata. Accesso effettuato.");history.replaceState(null,"",window.location.pathname);}
+    }catch(e){}
+    const saved=readConsent();
+    if(!saved){showConsent();return;}
+    consentGiven=true;
+    $("consentGate").hidden=true;
+    renderAuthState(VerveAuth.get());
+    VerveAuth.on(renderAuthState);
+  }).catch(()=>{showConsent();});
+}
+
+/* ---------- consenso ---------- */
+$("consentCheck").addEventListener("change",()=>{
+  $("consentEnter").disabled=!$("consentCheck").checked;
+});
+function pickCookie(choice){
+  cookieChoice=choice;
+  $("cookieAccept").classList.toggle("pri",choice==="accept");
+  $("cookieReject").classList.toggle("pri",choice==="essential");
+}
+$("cookieAccept").addEventListener("click",()=>pickCookie("accept"));
+$("cookieReject").addEventListener("click",()=>pickCookie("essential"));
+$("consentEnter").addEventListener("click",()=>{
+  if(!$("consentCheck").checked)return;
+  storeConsent();
+  consentGiven=true;
+  $("consentGate").hidden=true;
+  if(window.VerveAuth)renderAuthState(VerveAuth.get());
+  else{$("authGate").hidden=false;syncAuthText();authMsg(I18N[lang].authNotConfigured);}
+});
+
+/* ---------- accesso ---------- */
+$("authTabs").addEventListener("click",e=>{
+  const b=e.target.closest("[data-auth]");if(!b)return;
+  setAuthMode(b.dataset.auth);
+});
+$("authForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!readConsent()){showConsent();return;}
+  if(!window.VerveAuth||!VerveAuth.configured){authMsg(I18N[lang].authNotConfigured);return;}
+  if(recoveryMode){
+    const pass=$("authPass").value;
+    $("authSubmit").disabled=true;
+    try{
+      await VerveAuth.updatePassword(pass);
+      recoveryMode=false;
+      $("authPass").value="";
+      resetPassVisibility();
+      setAuthMode("login");
+      authMsg("Password aggiornata. Accesso effettuato.",true);
+      renderAuthState(VerveAuth.get());
+    }catch(err){
+      authMsg(authErrText(err&&err.code,err&&err.retryAfter,err&&err.detail));
+    }finally{$("authSubmit").disabled=false;resetPassVisibility();}
+    return;
+  }
+  const email=$("authEmail").value.trim(),pass=$("authPass").value;
+  $("authSubmit").disabled=true;
+  $("resendConfirmBtn").hidden=true;
+  try{
+    if(authMode==="signup"){
+      await VerveAuth.signUp(email,pass,$("authName").value.trim());
+      $("authPass").value="";
+      authMsg(I18N[lang].authCheckEmail,true);
+    }else{
+      await VerveAuth.signInWithPassword(email,pass);
+      $("authPass").value="";
+      authMsg("");
+      renderAuthState(VerveAuth.get());
+    }
+  }catch(err){
+    authMsg(authErrText(err&&err.code,err&&err.retryAfter,err&&err.detail));
+    if(err&&err.code==="email_not_confirmed"){$("resendConfirmBtn").hidden=false;}
+  }finally{$("authSubmit").disabled=false;resetPassVisibility();}
+});
+$("googleBtn").addEventListener("click",async()=>{
+  if(!readConsent()){showConsent();return;}
+  if(!window.VerveAuth||!VerveAuth.configured){authMsg(I18N[lang].authNotConfigured);return;}
+  try{await VerveAuth.signInWithGoogle();}
+  catch(err){authMsg(authErrText(err&&err.code));}
+});
+$("forgotPassBtn").addEventListener("click",async()=>{
+  if(!readConsent()){showConsent();return;}
+  if(!window.VerveAuth||!VerveAuth.configured){authMsg(I18N[lang].authNotConfigured);return;}
+  const email=$("authEmail").value.trim();
+  $("forgotPassBtn").disabled=true;
+  try{
+    await VerveAuth.requestPasswordReset(email);
+    authMsg("Email di recupero inviata. Controlla la posta.",true);
+  }catch(err){
+    authMsg(authErrText(err&&err.code,err&&err.retryAfter,err&&err.detail));
+  }finally{$("forgotPassBtn").disabled=false;}
+});
+$("resendConfirmBtn").addEventListener("click",async()=>{
+  if(!readConsent()){showConsent();return;}
+  if(!window.VerveAuth||!VerveAuth.configured){authMsg(I18N[lang].authNotConfigured);return;}
+  const email=$("authEmail").value.trim();
+  $("resendConfirmBtn").disabled=true;
+  try{
+    await VerveAuth.resendConfirmation(email);
+    authMsg("Email di conferma reinviata.",true);
+    $("resendConfirmBtn").hidden=true;
+  }catch(err){
+    authMsg(authErrText(err&&err.code,err&&err.retryAfter,err&&err.detail));
+  }finally{$("resendConfirmBtn").disabled=false;}
+});
+
+/* ---------- profilo e sessione ---------- */
+$("logoutBtn").addEventListener("click",async()=>{
+  try{await VerveAuth.signOut();}catch(e){}
+  closeSettings();closeDuelModal();
+  renderAuthState(VerveAuth.get());
+});
+$("profileSave").addEventListener("click",async()=>{
+  $("profileSave").disabled=true;
+  try{
+    await VerveAuth.updateProfile({username:$("profileUser").value});
+    renderProfile(VerveAuth.get());
+    toast(I18N[lang].profileSaved);
+  }catch(err){toast(authErrText(err&&err.code));}
+  finally{$("profileSave").disabled=false;}
+});
+$("deleteAccount").addEventListener("click",async()=>{
+  if(!confirm(I18N[lang].deleteConfirm))return;
+  if(!confirm(I18N[lang].deleteConfirm2))return;
+  $("deleteAccount").disabled=true;
+  try{
+    await VerveAuth.deleteAccount();
+    ["trendpulse:v1","verve:lastvisit"].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+    toast(I18N[lang].deleted);
+    location.replace(location.origin+location.pathname);
+  }catch(err){toast(authErrText(err&&err.code));$("deleteAccount").disabled=false;}
+});
+
+// Pulizia dei vecchi dati locali (migrazione una tantum).
+["verve:username","verve:dailyduel","verve:week","verve:db","verve:usercode"].forEach(k=>{try{localStorage.removeItem(k);}catch(e){}});
+
+load();
+runDailyEngine();
+// wrapped banner: 5+ days since last visit
+try{
+  const last=Number(localStorage.getItem("verve:lastvisit"))||0;
+  if(last>0){
+    const days=(Date.now()-last)/(1000*60*60*24);
+    wrappedBannerReady=days>=5;
+  }
+  localStorage.setItem("verve:lastvisit",String(Date.now()));
+}catch(e){}
+syncControls();
+showTab();
+update();
+if(shareInvalid)toast(I18N[lang].shareInvalid);
+initGateFlow();
+</script>
+</body>
+</html>

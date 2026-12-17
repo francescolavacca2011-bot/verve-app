@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<base href="/">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0c10">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; form-action 'none'; connect-src 'self' https://*.supabase.co https://cloudflareinsights.com; img-src 'self' data: https://*.supabase.co; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; media-src https: blob:;">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%233b82f6'/%3E%3Cpath d='M8 9l8 15 8-15' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Verve · Libreria condivisa</title>
+<style>
+:root{--bg:#0b0c10;--surface:#12141a;--surface-2:#181b23;--txt:#f3f4f6;--mut:#9aa0ad;--acc:#3b82f6;--bd:#232733;--r:16px}
+*{box-sizing:border-box;margin:0;padding:0;font-family:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+body{background:var(--bg);color:var(--txt);min-height:100vh;padding:24px 18px 48px;display:flex;justify-content:center;-webkit-text-size-adjust:100%}
+.wrap{width:100%;max-width:680px;display:grid;gap:20px;align-content:start}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-size:24px;font-weight:800;letter-spacing:-.4px}
+.brand span{color:var(--acc)}
+.badge{font-size:10px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);border:1px solid var(--bd);border-radius:999px;padding:3px 9px}
+.langs{display:flex;gap:6px}
+.langs button{border:1px solid var(--bd);background:var(--surface-2);color:var(--txt);border-radius:999px;padding:6px 10px;font-size:12px;font-weight:700;cursor:pointer;min-height:32px}
+.langs button[aria-pressed="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.hero{border:1px solid var(--bd);border-radius:var(--r);background:var(--surface);padding:22px}
+.kicker{font-size:10px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--mut)}
+.hero h1{font-size:28px;line-height:1.15;letter-spacing:-.6px;margin-top:6px;overflow-wrap:anywhere}
+.hero p{color:var(--mut);font-size:14px;margin-top:6px}
+.avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;border:1px solid var(--bd);margin-bottom:10px;display:block}
+.group{border:1px solid var(--bd);border-radius:var(--r);background:var(--surface);padding:18px}
+.group h2{font-size:11px;font-weight:700;letter-spacing:.7px;text-transform:uppercase;color:var(--mut);display:flex;justify-content:space-between;gap:10px}
+.rows{display:grid;gap:8px;margin-top:10px}
+.row{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:center;border:1px solid var(--bd);border-radius:12px;padding:10px 12px;background:var(--surface-2);min-width:0}
+.row .ico{text-align:center}
+.row strong{font-size:14px;font-weight:600;overflow-wrap:anywhere;line-height:1.3}
+.row .st{font-size:12px;color:var(--mut)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#22c55e;margin-right:6px;vertical-align:middle}
+.empty{color:var(--mut);font-size:13px;margin-top:8px;line-height:1.5}
+.locks{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.lock{border:1px solid var(--bd);background:var(--surface);color:var(--mut);border-radius:999px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer;min-height:40px}
+.lock:active{opacity:.85}
+.cta{display:flex;justify-content:center}
+.cta a{border:1px solid var(--acc);background:var(--acc);color:#fff;text-decoration:none;border-radius:999px;padding:11px 18px;font-size:13px;font-weight:700}
+.err{border:1px solid rgba(239,68,68,.45);background:rgba(239,68,68,.08);border-radius:var(--r);padding:18px}
+.err h2{font-size:16px;margin-bottom:6px}
+.err p{color:var(--mut);font-size:14px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--acc);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .18s;max-width:calc(100vw - 32px);text-align:center}
+.toast.show{opacity:1}
+[hidden]{display:none!important}
+@media (max-width:380px){body{padding:16px 12px 40px}.hero h1{font-size:23px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <strong class="brand">Ver<span>ve</span></strong>
+    <div class="langs" id="langs" role="group" aria-label="Lingua">
+      <button type="button" data-lang="it" aria-pressed="true">IT</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+    </div>
+  </header>
+
+  <div id="loading" class="hero" aria-live="polite">
+    <p class="kicker" id="loadingKicker">Libreria condivisa</p>
+    <p class="mut" id="loadingText" style="color:var(--mut);font-size:14px;margin-top:6px">Caricamento…</p>
+  </div>
+
+  <div id="error" class="err" hidden role="alert">
+    <h2 id="errTitle"></h2>
+    <p id="errText"></p>
+    <p style="margin-top:12px"><a id="errHome" href="./" style="color:var(--acc)">Verve</a></p>
+  </div>
+
+  <div id="public" hidden>
+    <section class="hero" aria-labelledby="ownerName">
+      <p class="kicker" id="kicker"></p>
+      <img class="avatar" id="avatar" alt="" hidden referrerpolicy="no-referrer">
+      <h1 id="ownerName"></h1>
+      <p id="summary"></p>
+    </section>
+    <div id="content" style="display:grid;gap:14px;margin-top:14px"></div>
+    <p class="empty" id="readonlyNote" style="text-align:center;margin-top:14px"></p>
+    <div class="locks" id="locks" style="margin-top:14px"></div>
+    <div class="cta" style="margin-top:18px"><a href="./" id="openApp"></a></div>
+  </div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="verve-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var I18N={
+    it:{kicker:"Libreria condivisa",readonly:"Sola lettura · nessun accesso al tuo account",summary:"{n} titoli condivisi",watching:"In visione ora",seen:"Storico",recover:"Da recuperare",film:"Film",series:"Serie TV",games:"Videogiochi",empty:"Questa libreria è ancora vuota.",none:"Nessun titolo in questa sezione.",invalid:"Link non valido, revocato o incompleto",invalidText:"Chiedi un nuovo link a chi lo ha condiviso.",missing:"Libreria non disponibile",missingText:"La configurazione del servizio non è ancora pronta.",loading:"Caricamento…",back:"Apri Verve",locked:"Accedi per usare questa funzione",open:"Apri l'app",kickerTop:"Classifiche live",kickerWrapped:"Wrapped",kickerTicket:"Ticket",kickerPlus:"Plus",note:"Questa pagina mostra solo username e titoli. Nessuna email, nessun dato privato."},
+    en:{kicker:"Shared library",readonly:"Read only · no access to your account",summary:"{n} titles shared",watching:"Watching now",seen:"History",recover:"To recover",film:"Movies",series:"TV Series",games:"Games",empty:"This library is still empty.",none:"No titles in this section.",invalid:"Invalid or incomplete link",invalidText:"Check the link or ask for a new invite from the owner.",missing:"Invalid or incomplete link",missingText:"The service configuration is not ready yet.",loading:"Loading…",back:"Open Verve",locked:"Sign in to use this feature",open:"Open the app",kickerTop:"Live charts",kickerWrapped:"Wrapped",kickerTicket:"Ticket",kickerPlus:"Plus",note:"This page shows only username and titles. No email, no private data."},
+    fr:{kicker:"Bibliothèque partagée",readonly:"Lecture seule · aucun accès à ton compte",summary:"{n} titres partagés",watching:"En cours",seen:"Historique",recover:"À récupérer",film:"Films",series:"Séries TV",games:"Jeux",empty:"Cette bibliothèque est encore vide.",none:"Aucun titre dans cette section.",invalid:"Lien invalide ou incomplet",invalidText:"Vérifie le lien ou demande une nouvelle invitation à la personne qui l'a partagé.",missing:"Lien invalide ou incomplet",missingText:"La configuration du service n'est pas encore prête.",loading:"Chargement…",back:"Ouvrir Verve",locked:"Connecte-toi pour utiliser cette fonction",open:"Ouvrir l'app",kickerTop:"Classements en direct",kickerWrapped:"Wrapped",kickerTicket:"Ticket",kickerPlus:"Plus",note:"Cette page affiche seulement le nom d'utilisateur et les titres. Aucun email, aucune donnée privée."}
+  };
+  var lang=(navigator.language||"it").slice(0,2);
+  if(!I18N[lang])lang="it";
+  var t=I18N[lang];
+  var $=function(id){return document.getElementById(id);};
+  var CATS={movie:{ico:"🎬",label:"film"},series:{ico:"📺",label:"series"},game:{ico:"🎮",label:"games"}};
+  function esc(v){return String(v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function toast(msg){var el=$("toast");if(!el)return;el.textContent=msg;el.classList.add("show");setTimeout(function(){el.classList.remove("show");},2000);}
+  function slugFromLocation(){
+    var m=location.pathname.match(/\/libreria\/([^/?#]+)\/?$/);
+    var slug=m?decodeURIComponent(m[1]):new URLSearchParams(location.search).get("slug");
+    return slug&&/^[a-z]{3,12}-[0-9]{2,3}$/.test(slug)?slug:"";
+  }
+  function applyLang(){
+    t=I18N[lang];
+    document.documentElement.lang=lang;
+    $("kicker").textContent=t.kicker;
+    $("readonlyNote").textContent=t.note;
+    $("openApp").textContent=t.open;
+    $("errHome").textContent="Verve";
+    Array.prototype.forEach.call(document.querySelectorAll("#langs button"),function(b){b.setAttribute("aria-pressed",String(b.dataset.lang===lang));});
+    $("locks").innerHTML=[["🔒 "+t.kickerTop,0],["🔒 "+t.kickerWrapped,0],["🔒 "+t.kickerTicket,0],["🔒 "+t.kickerPlus,0]].map(function(x){return '<button type="button" class="lock" data-lock>'+esc(x[0])+"</button>";}).join("");
+    if($("loadingText"))$("loadingText").textContent=t.loading;
+  }
+  function showError(kind){
+    $("loading").hidden=true;$("public").hidden=true;$("error").hidden=false;
+    $("errTitle").textContent=kind==="config"?t.missing:t.invalid;
+    $("errText").textContent=kind==="config"?t.missingText:t.invalidText;
+  }
+  function row(title,cat,status){
+    var st=status==="watching"?'<div class="st"><span class="dot"></span>'+esc(t.watching)+"</div>":"";
+    return '<div class="row"><span class="ico" aria-hidden="true">'+CATS[cat].ico+'</span><div><strong>'+esc(title)+"</strong>"+st+"</div></div>";
+  }
+  function group(title,items,cat,status){
+    var body=items.length?items.map(function(x){return row(x.title,x.cat,x.status);}).join(""):'<p class="empty">'+esc(t.none)+"</p>";
+    return '<section class="group"><h2><span>'+esc(title)+'</span><span>'+items.length+"</span></h2><div class=\"rows\">"+body+"</div></section>";
+  }
+  function render(data){
+    var items=Array.isArray(data.items)?data.items.filter(function(x){return x&&typeof x.title==="string"&&["movie","series","game"].indexOf(x.cat)>=0&&["watching","seen","torecover"].indexOf(x.status)>=0;}).slice(0,500):[];
+    var watching=items.filter(function(x){return x.status==="watching";});
+    var seen=items.filter(function(x){return x.status==="seen";});
+    var rec=items.filter(function(x){return x.status==="torecover";});
+    $("ownerName").textContent=String(data.username||"Verve").slice(0,32);
+    $("summary").textContent=t.summary.replace("{n}",String(items.length));
+    $("content").innerHTML=
+      group(t.watching,watching.map(function(x){return x;}))+
+      group(t.film,seen.filter(function(x){return x.cat==="movie";}))+
+      group(t.series,seen.filter(function(x){return x.cat==="series";}))+
+      group(t.games,seen.filter(function(x){return x.cat==="game";}))+
+      (rec.length?group(t.recover,rec):"");
+    $("loading").hidden=true;$("error").hidden=true;$("public").hidden=false;
+    $("readonlyNote").textContent=t.note;
+  }
+  function start(){
+    applyLang();
+    var slug=slugFromLocation();
+    if(!slug){showError("invalid");return;}
+    var cfg=window.VERVE_CONFIG||{};
+    var ok=/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(cfg.SUPABASE_URL||"")&&(cfg.SUPABASE_ANON_KEY||"").length>40;
+    if(!ok||!window.supabase||typeof window.supabase.createClient!=="function"){showError("config");return;}
+    var client=window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
+    Promise.resolve(client.rpc("public_library",{p_slug:slug})).then(function(res){
+      if(res.error||!res.data){showError("invalid");return;}
+      render(res.data);
+    }).catch(function(){showError("invalid");});
+  }
+  $("langs").addEventListener("click",function(e){
+    var b=e.target.closest("[data-lang]");if(!b)return;
+    lang=b.dataset.lang;applyLang();
+  });
+  document.addEventListener("click",function(e){
+    if(e.target.closest("[data-lock]")){toast(t.locked);}
+  });
+  start();
+})();
+</script>
+</body>
+</html>
